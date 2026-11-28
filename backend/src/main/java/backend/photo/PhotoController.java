@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.*;
 import com.amazonaws.HttpMethod;
 
 import backend.S3.S3Service;
+import jakarta.validation.constraints.NotBlank;
 
 @RestController
 @RequestMapping("/photo")
@@ -18,10 +19,14 @@ public class PhotoController {
         this.s3Service = s3Service;
     }
 
+    public record S3PreSignedUrlResponse(
+        @NotBlank String url
+    ){}
+
     @PostMapping("/generate-pre-signed-url")
-    public ResponseEntity<String> generatePreSignedUrl(@RequestBody String username) {
+    public ResponseEntity<S3PreSignedUrlResponse> generatePreSignedUrl(@RequestBody String username) {
         String url = s3Service.generateUrl(username, HttpMethod.POST);
 
-        return ResponseEntity.ok().body(url);
+        return ResponseEntity.ok().body(new S3PreSignedUrlResponse(url));
     }
 }
