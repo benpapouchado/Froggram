@@ -17,8 +17,6 @@ export async function fetchPreSignedUrl(username: string) {
     if (!response.ok) {
         throw new Error(data.message || "fetch failed");
     }
-
-    console.log("Plop", data);
     return data;
 }
 
