@@ -7,15 +7,17 @@ import * as ImageManipulator from 'expo-image-manipulator';
 import AntDesign from "@expo/vector-icons/AntDesign";
 import Feather from "@expo/vector-icons/Feather";
 import FontAwesome6 from "@expo/vector-icons/FontAwesome6";
-import { fetchPreSignedUrl } from '../post/post';
+import { fetchPreSignedUrl, postPhotoToS3 } from '../post/post';
 import { useAuth } from "../../../context/AuthContext";
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL;
 
+
 export default function ImageSelect() {
     const [image, setImage] = useState<string | null>(null);
-
-    const[openList, setOpenList] = useState<boolean>(false);
+    const [mimeType, setMimeType] = useState<string | null>();
+    const { user } = useAuth();
+    const [openList, setOpenList] = useState<boolean>(false);
 
     const pickImage = async () => {
 
@@ -31,10 +33,11 @@ export default function ImageSelect() {
             allowsEditing: true,
             aspect: [16, 9],
             quality: 1,
-        }); 
+        });
 
         if (!result.canceled) {
-            setImage(result.assets[0].uri);
+            setImage(result.assets[0].uri);            
+            setMimeType(result.assets[0].mimeType);
         }
     };
 
@@ -54,34 +57,44 @@ export default function ImageSelect() {
 
         if (!result.canceled) {
             setImage(result.assets[0].uri);
+            setMimeType(result.assets[0].mimeType);
+        }
+        
+    };
+
+    
+    const [s3Url, setS3Url] = useState("");
+    const [error, setError] = useState("");
+
+    const upload = async () => {
+        try {
+            setError("");
+
+            if (!image || !mimeType) {
+                throw new Error("image url is unavailable");
+            }
+
+            const username = user?.username;
+            if (!username) {
+                throw new Error("username is unavailable");
+            }
+
+            const url = await fetchPreSignedUrl(username);
+
+            setS3Url(url.s3Url);
+            await postPhotoToS3(image, s3Url, mimeType);
+
+        } catch (err: any) {
+            setError(err.message || "upload failed");
+            // console.error(error);
         }
     };
 
-        const [s3Url, setS3Url] = useState("");
-        const [error, setError] = useState("");
-
-        const fetchUrl = async () => {
-            try {
-                setError("");
-
-                if (!image) {
-                    throw new Error("image url is unavailable");
-                }
-                const url = await fetchPreSignedUrl(image);
-                setS3Url(url.s3Url);
-            } catch (err: any) {
-                setError(err.message || "fetch url failed");
-            } 
-        };
-
-        const upload = async () => {}
-
     return (
         <View style={imageSelect.container}>
-            <Text>{s3Url}</Text>
             <Button title="Photo Library" onPress={pickImage} />
             <Button title="Take a photo" onPress={takePhoto} />
-            <Button title="Upload" onPress={fetchUrl} />
+            <Button title="Upload" onPress={upload} />
             {image && <Image source={{ uri: image }} style={imageSelect.image} />}
         </View>
     );
