@@ -20,12 +20,12 @@ public class PhotoController {
     }
 
     public record S3PreSignedUrlResponse(
-        @NotBlank String url
+        @NotBlank String s3Url
     ){}
 
     @PostMapping("/generate-pre-signed-url")
-    public ResponseEntity<S3PreSignedUrlResponse> generatePreSignedUrl(@RequestBody String username) {
-        String url = s3Service.generateUrl(username, HttpMethod.POST);
+    public ResponseEntity<S3PreSignedUrlResponse> generatePreSignedUrl(@RequestBody String imageUrl) {
+        String url = s3Service.generateUrl(imageUrl, HttpMethod.PUT);
 
         return ResponseEntity.ok().body(new S3PreSignedUrlResponse(url));
     }

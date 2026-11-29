@@ -20,7 +20,7 @@ public class S3Service {
         this.s3client = s3client;
     }
 
-    public String generateUrl(String username, HttpMethod httpMethod) {
+    public String generateUrl(String imageUrl, HttpMethod httpMethod) {
 
         Date expiration = new Date(
             System.currentTimeMillis() + 5 * 60 * 1000
@@ -30,7 +30,7 @@ public class S3Service {
 
         try {
             GeneratePresignedUrlRequest request =
-                new GeneratePresignedUrlRequest(bucketName, username)
+                new GeneratePresignedUrlRequest(bucketName, imageUrl)
                     .withMethod(httpMethod)
                     .withExpiration(expiration);
 

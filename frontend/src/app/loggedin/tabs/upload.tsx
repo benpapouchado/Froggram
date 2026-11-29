@@ -12,7 +12,6 @@ import { useAuth } from "../../../context/AuthContext";
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL;
 
-
 export default function ImageSelect() {
     const [image, setImage] = useState<string | null>(null);
 
@@ -32,9 +31,7 @@ export default function ImageSelect() {
             allowsEditing: true,
             aspect: [16, 9],
             quality: 1,
-        });
-
-        console.log(result);
+        }); 
 
         if (!result.canceled) {
             setImage(result.assets[0].uri);
@@ -55,40 +52,36 @@ export default function ImageSelect() {
             quality: 1,
         });
 
-        console.log(result);
-
         if (!result.canceled) {
             setImage(result.assets[0].uri);
         }
     };
 
-        const [url, setUrl] = useState<string | null>(null);
+        const [s3Url, setS3Url] = useState("");
         const [error, setError] = useState("");
-        const { user } = useAuth();
 
-        const upload = async () => {
+        const fetchUrl = async () => {
             try {
                 setError("");
 
-                const username = user?.username;
-                if (!username) {
-                    throw new Error("Username is unavailable");
+                if (!image) {
+                    throw new Error("image url is unavailable");
                 }
-                const uri = await fetchPreSignedUrl(username);
-                setUrl(uri);
-                console.log(uri);
+                const url = await fetchPreSignedUrl(image);
+                setS3Url(url.s3Url);
             } catch (err: any) {
                 setError(err.message || "fetch url failed");
-            } finally {
-                console.log("beep",user?.username, url);
-            }
+            } 
         };
+
+        const upload = async () => {}
 
     return (
         <View style={imageSelect.container}>
+            <Text>{s3Url}</Text>
             <Button title="Photo Library" onPress={pickImage} />
             <Button title="Take a photo" onPress={takePhoto} />
-            <Button title="Upload" onPress={upload} />
+            <Button title="Upload" onPress={fetchUrl} />
             {image && <Image source={{ uri: image }} style={imageSelect.image} />}
         </View>
     );
