@@ -61,34 +61,44 @@ export default function ImageSelect() {
         }
         
     };
-
     
-    const [s3Url, setS3Url] = useState("");
     const [error, setError] = useState("");
 
-    const upload = async () => {
-        try {
-            setError("");
+const upload = async () => {
 
-            if (!image || !mimeType) {
-                throw new Error("image url is unavailable");
-            }
+    try {
+        setError("");
 
-            const username = user?.username;
-            if (!username) {
-                throw new Error("username is unavailable");
-            }
-
-            const url = await fetchPreSignedUrl(username);
-
-            setS3Url(url.s3Url);
-            await postPhotoToS3(image, s3Url, mimeType);
-
-        } catch (err: any) {
-            setError(err.message || "upload failed");
-            // console.error(error);
+        if (!image) {
+            throw new Error("No image selected");
         }
-    };
+
+        const username = user?.username;
+
+        if (!username) {
+            throw new Error("Username unavailable");
+        }
+
+        const url = await fetchPreSignedUrl(username);
+
+        if (!url?.s3Url) {
+            throw new Error("Backend did not return an S3 URL");
+        }
+
+        console.log("STEP 5: Starting S3 upload");
+
+        await postPhotoToS3(
+            image,
+            url.s3Url,
+            mimeType || "image/jpeg"
+        );
+
+    } catch (err: any) {
+        console.error("UPLOAD ERROR:", err);
+
+        setError(err.message || "Upload failed");
+    }
+};
 
     return (
         <View style={imageSelect.container}>

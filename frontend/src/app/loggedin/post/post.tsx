@@ -21,22 +21,33 @@ export async function fetchPreSignedUrl(username: string) {
     return data;
 }
 
-export async function postPhotoToS3(image: string, s3Url: string, mimeType: string) {
+export async function postPhotoToS3(
+    image: string,
+    s3Url: string,
+    mimeType: string
+) {
+
     const response = await fetch(image);
-    const blob = response.blob();
+
+    if (!response.ok) {
+        throw new Error("Could not read local image");
+    }
+
+    const blob = await response.blob();
 
     const s3Response = await fetch(s3Url, {
         method: "PUT",
         headers: {
-            "Content-Type": "image/jpeg",
+            "Content-Type": mimeType,
         },
-        body: JSON.stringify({
-            blob: blob
-        }),
+        body: blob,
     });
 
     if (!s3Response.ok) {
-        throw new Error("S3 upload failed");
+        const error = await s3Response.text();
+        console.error("S3 RESPONSE ERROR:", error);
+
+        throw new Error(`S3 upload failed: ${s3Response.status}`);
     }
 
 }
