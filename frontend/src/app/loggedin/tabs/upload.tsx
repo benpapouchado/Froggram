@@ -9,6 +9,7 @@ import Feather from "@expo/vector-icons/Feather";
 import FontAwesome6 from "@expo/vector-icons/FontAwesome6";
 import { fetchPreSignedUrl, postPhotoToS3 } from '../post/post';
 import { useAuth } from "../../../context/AuthContext";
+import { createThumbnail } from "../post/thumbnail";
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL;
 
@@ -36,7 +37,7 @@ export default function ImageSelect() {
         });
 
         if (!result.canceled) {
-            setImage(result.assets[0].uri);            
+            setImage(result.assets[0].uri);
             setMimeType(result.assets[0].mimeType);
         }
     };
@@ -59,46 +60,56 @@ export default function ImageSelect() {
             setImage(result.assets[0].uri);
             setMimeType(result.assets[0].mimeType);
         }
-        
+
     };
-    
+
     const [error, setError] = useState("");
 
-const upload = async () => {
+    const upload = async () => {
 
-    try {
-        setError("");
+        try {
+            setError("");
 
-        if (!image) {
-            throw new Error("No image selected");
+            if (!image) {
+                throw new Error("No image selected");
+            }
+
+            const username = user?.username;
+
+            if (!username) {
+                throw new Error("Username unavailable");
+            }
+
+            const url = await fetchPreSignedUrl(username);
+
+            if (!url?.originalUrl) {
+                throw new Error("Backend did not return an S3 URL");
+            }
+
+            if (!url?.thumbnailUrl) {
+                throw new Error("Backend did not return an S3 thumbnail URL");
+            }
+
+            const thumbnail = await createThumbnail(image);
+
+            await postPhotoToS3(
+                image,
+                url.originalUrl,
+                mimeType || "image/jpeg"
+            );
+
+            await postPhotoToS3(
+                thumbnail,
+                url.thumbnailUrl,
+                mimeType || "image/jpeg"
+            );
+
+        } catch (err: any) {
+            console.error("UPLOAD ERROR:", err);
+
+            setError(err.message || "Upload failed");
         }
-
-        const username = user?.username;
-
-        if (!username) {
-            throw new Error("Username unavailable");
-        }
-
-        const url = await fetchPreSignedUrl(username);
-
-        if (!url?.s3Url) {
-            throw new Error("Backend did not return an S3 URL");
-        }
-
-        console.log("STEP 5: Starting S3 upload");
-
-        await postPhotoToS3(
-            image,
-            url.s3Url,
-            mimeType || "image/jpeg"
-        );
-
-    } catch (err: any) {
-        console.error("UPLOAD ERROR:", err);
-
-        setError(err.message || "Upload failed");
-    }
-};
+    };
 
     return (
         <View style={imageSelect.container}>

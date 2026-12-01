@@ -1,5 +1,6 @@
 package backend.photo;
 
+import java.util.*;
 import java.time.LocalDateTime;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -14,23 +15,56 @@ import jakarta.validation.constraints.NotBlank;
 public class PhotoController {
 
     private final S3Service s3Service;
+    private final PhotoRepository photoRepository;
 
-    public PhotoController(S3Service s3Service){
+    public PhotoController(S3Service s3Service, PhotoRepository photoRepository) {
         this.s3Service = s3Service;
+        this.photoRepository = photoRepository;
     }
 
     public record UsernameToS3Url(
-        @NotBlank String username
-    ){}
+            @NotBlank String username) {
+    }
 
     public record S3PreSignedUrlResponse(
-        @NotBlank String s3Url
-    ){}
+            @NotBlank String originalUrl,
+            @NotBlank String thumbnailUrl,
+            @NotBlank UUID id) {
+    }
+
+    public record UploadToS3(
+            @NotBlank String id,
+            @NotBlank String imageUrl,
+            @NotBlank String thumbnailUrl,
+            @NotBlank String caption,
+            @NotBlank String userId) {
+    }
 
     @PostMapping("/generate-pre-signed-url")
     public ResponseEntity<S3PreSignedUrlResponse> generatePreSignedUrl(@RequestBody UsernameToS3Url entity) {
-        String url = s3Service.generateUrl(entity.username, HttpMethod.PUT);
+        UUID id = UUID.randomUUID();
 
-        return ResponseEntity.ok().body(new S3PreSignedUrlResponse(url));
+        String originalUrl = s3Service.generateUrl(entity.username, HttpMethod.PUT, id, "original");
+        String thumbnailUrl = s3Service.generateUrl(entity.username, HttpMethod.PUT, id, "thumbnail");
+
+        return ResponseEntity.ok().body(new S3PreSignedUrlResponse(originalUrl, thumbnailUrl, id));
     }
+
+    @PostMapping("/upload-to-s3")
+    public String uploadToS3(@RequestBody UploadToS3 entity) {
+
+        Photo photo = new Photo(
+            entity.id,
+            entity.imageUrl,
+            entity.thumbnailUrl, 
+            entity.caption,
+            0,
+            entity.userId,
+            LocalDateTime.now());
+
+            photoRepository.save(photo);
+            
+        return "entity";
+    }
+
 }
