@@ -45,4 +45,12 @@ public class S3Service {
             );
         }
     }
+
+    // public String retrievePhotos(String username, ){
+        
+    //     AmazonS3 amazonS3 = s3client.getAmazonS3Client();
+
+    //     amazonS3.getUrl(bucketName, key;);
+    //     return "";
+    // }
 }

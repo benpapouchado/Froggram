@@ -1,13 +1,13 @@
 import { CameraMode, CameraType, CameraView, useCameraPermissions, } from "expo-camera";
 import * as ImagePicker from 'expo-image-picker';
 import { useRef, useState } from "react";
-import { Button, Pressable, StyleSheet, Text, View, Alert } from "react-native";
+import { Button, Pressable, StyleSheet, TextInput, Text, View, Alert } from "react-native";
 import { Image } from "expo-image";
 import * as ImageManipulator from 'expo-image-manipulator';
 import AntDesign from "@expo/vector-icons/AntDesign";
 import Feather from "@expo/vector-icons/Feather";
 import FontAwesome6 from "@expo/vector-icons/FontAwesome6";
-import { fetchPreSignedUrl, postPhotoToS3 } from '../post/post';
+import { fetchPreSignedUrl, postPhotoToS3, savePostToDatabase } from '../post/post';
 import { useAuth } from "../../../context/AuthContext";
 import { createThumbnail } from "../post/thumbnail";
 
@@ -19,6 +19,7 @@ export default function ImageSelect() {
     const [mimeType, setMimeType] = useState<string | null>();
     const { user } = useAuth();
     const [openList, setOpenList] = useState<boolean>(false);
+    const [caption, setCaption] = useState<string | null>();
 
     const pickImage = async () => {
 
@@ -38,7 +39,7 @@ export default function ImageSelect() {
 
         if (!result.canceled) {
             setImage(result.assets[0].uri);
-            setMimeType(result.assets[0].mimeType);
+            setMimeType(result.assets[0].mimeType || "image/jpeg");
         }
     };
 
@@ -58,7 +59,7 @@ export default function ImageSelect() {
 
         if (!result.canceled) {
             setImage(result.assets[0].uri);
-            setMimeType(result.assets[0].mimeType);
+            setMimeType(result.assets[0].mimeType || "image/jpeg");
         }
 
     };
@@ -92,7 +93,7 @@ export default function ImageSelect() {
 
             const thumbnail = await createThumbnail(image);
 
-            await postPhotoToS3(
+            postPhotoToS3(
                 image,
                 url.originalUrl,
                 mimeType || "image/jpeg"
@@ -103,6 +104,14 @@ export default function ImageSelect() {
                 url.thumbnailUrl,
                 mimeType || "image/jpeg"
             );
+
+            await savePostToDatabase(
+                user?.userId,
+                url?.id,
+                url?.originalUrl,
+                url?.thumbnailUrl,
+                caption);
+
 
         } catch (err: any) {
             console.error("UPLOAD ERROR:", err);
@@ -115,8 +124,26 @@ export default function ImageSelect() {
         <View style={imageSelect.container}>
             <Button title="Photo Library" onPress={pickImage} />
             <Button title="Take a photo" onPress={takePhoto} />
-            <Button title="Upload" onPress={upload} />
-            {image && <Image source={{ uri: image }} style={imageSelect.image} />}
+
+            {image &&
+                <View>
+                    <TextInput
+                        style={imageSelect.input}
+                        placeholder="Caption"
+                        value={caption || ""}
+                        onChangeText={setCaption}
+                    />
+                    <Image source={{ uri: image }} style={imageSelect.image} />
+                    <Pressable onPress={upload}
+                        style={{
+                            padding: 15,
+                            backgroundColor: "#007AFF",
+                            borderRadius: 10,
+                            alignItems: "center",
+                            margin: 20,
+                        }}>
+                        <Text>Upload</Text></Pressable>
+                </View>}
         </View>
     );
 }
@@ -130,5 +157,13 @@ const imageSelect = StyleSheet.create({
     image: {
         width: 400,
         height: 400,
+    },
+    input: {
+        borderWidth: 1,
+        borderColor: "#ccc",
+        borderRadius: 10,
+        padding: 14,
+        fontSize: 16,
+        margin: 5,
     },
 });

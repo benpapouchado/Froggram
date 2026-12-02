@@ -31,7 +31,8 @@ public class SecurityConfig {
                     "/api/user/login",
                     "/api/user/create",
                     "/token/refresh",
-                    "/photo/generate-pre-signed-url"
+                    "/photo/generate-pre-signed-url",
+                    "/photo/save-post-to-database"
                 ).permitAll()
 
                 .requestMatchers(

@@ -49,5 +49,34 @@ export async function postPhotoToS3(
 
         throw new Error(`S3 upload failed: ${s3Response.status}`);
     }
+    return s3Response.status;
+}
 
+export async function savePostToDatabase(
+    postedBy: string,
+    id: string,
+    imageUrl: string,
+    thumbnailUrl: string,
+    caption?: string | null,
+) {
+
+    const response = await fetch(`${API_URL}/photo/save-post-to-database`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+            id: id,
+            imageUrl: imageUrl,
+            thumbnailUrl: thumbnailUrl,
+            caption: caption,
+            postedBy: postedBy,
+        }),
+    });
+
+    if (!response.ok) {
+        throw new Error("Save failed");
+    }
+
+    return true;
 }

@@ -37,7 +37,7 @@ public class PhotoController {
             @NotBlank String imageUrl,
             @NotBlank String thumbnailUrl,
             @NotBlank String caption,
-            @NotBlank String userId) {
+            @NotBlank String postedBy) {
     }
 
     @PostMapping("/generate-pre-signed-url")
@@ -50,21 +50,21 @@ public class PhotoController {
         return ResponseEntity.ok().body(new S3PreSignedUrlResponse(originalUrl, thumbnailUrl, id));
     }
 
-    @PostMapping("/upload-to-s3")
-    public String uploadToS3(@RequestBody UploadToS3 entity) {
+    @PostMapping("/save-post-to-database")
+    public ResponseEntity<Void> uploadToS3(@RequestBody UploadToS3 entity) {
 
         Photo photo = new Photo(
-            entity.id,
+            UUID.fromString(entity.id),
             entity.imageUrl,
             entity.thumbnailUrl, 
             entity.caption,
             0,
-            entity.userId,
+            UUID.fromString(entity.postedBy),
             LocalDateTime.now());
 
             photoRepository.save(photo);
             
-        return "entity";
+        return ResponseEntity.ok().build();
     }
 
 }
