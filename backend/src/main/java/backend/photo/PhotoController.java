@@ -87,8 +87,6 @@ public class PhotoController {
         for (Photo photo : latestPhotos) {
             String originalUrl = s3Service.generateUrl(entity.username, HttpMethod.GET, photo.getId(), "original");
             String thumbnailUrl = s3Service.generateUrl(entity.username, HttpMethod.GET, photo.getId(), "thumbnail");
-            System.out.println("Original URL: " + originalUrl);
-            System.out.println("Thumbnail URL: " + thumbnailUrl);
 
             photoResponses.add(new PhotoResponse(
                 photo.getId(),
