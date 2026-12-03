@@ -18,12 +18,6 @@ public class Photo {
     @Column(name = "photo_id")
     private UUID photoId;
 
-    @Column(name = "photo_url", nullable = false, columnDefinition = "TEXT")
-    private String photoUrl;
-
-    @Column(name = "thumbnail_url", nullable = false, columnDefinition = "TEXT")
-    private String thumbnailUrl;
-
     @Column(name = "caption", length = 300, nullable = true)
     private String caption;
 
@@ -38,15 +32,53 @@ public class Photo {
 
     public Photo(){}
 
-    public Photo(UUID photoId, String photoUrl, String thumbnailUrl, String caption,
+    public Photo(UUID photoId, String caption,
             int likeCount, UUID postedBy, LocalDateTime postedAt) {
         this.photoId = photoId;
-        this.photoUrl = photoUrl;
-        this.thumbnailUrl = thumbnailUrl;
         this.caption = caption;
         this.likeCount = likeCount;
         this.postedBy = postedBy;
         this.postedAt = postedAt;
     }
 
+    public UUID getId() {
+        return photoId;
+    }
+
+    public void setId(UUID photoId) {
+        this.photoId = photoId;
+    }
+
+    public String getCaption() {
+        return caption;
+    }
+
+    public void setCaption(String caption) {
+        this.caption = caption;
+    }
+
+    public int getLikeCount() {
+        return likeCount;
+    }
+
+    public void setLikeCount(int likeCount) {
+        this.likeCount = likeCount;
+    }
+
+    public UUID getPostedBy() {
+        return postedBy;
+    }   
+
+    public void setPostedBy(UUID postedBy) {
+        this.postedBy = postedBy;
+    }
+
+    public LocalDateTime getPostedAt() {
+        return postedAt;
+    }
+
+    public void setPostedAt(LocalDateTime postedAt) {
+        this.postedAt = postedAt;
+    }
+    
 }

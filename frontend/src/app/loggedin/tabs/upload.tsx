@@ -7,7 +7,7 @@ import * as ImageManipulator from 'expo-image-manipulator';
 import AntDesign from "@expo/vector-icons/AntDesign";
 import Feather from "@expo/vector-icons/Feather";
 import FontAwesome6 from "@expo/vector-icons/FontAwesome6";
-import { fetchPreSignedUrl, postPhotoToS3, savePostToDatabase } from '../post/post';
+import { fetchPreSignedUrlToUpload, postPhotoToS3, savePostToDatabase } from '../post/post';
 import { useAuth } from "../../../context/AuthContext";
 import { createThumbnail } from "../post/thumbnail";
 
@@ -81,7 +81,7 @@ export default function ImageSelect() {
                 throw new Error("Username unavailable");
             }
 
-            const url = await fetchPreSignedUrl(username);
+            const url = await fetchPreSignedUrlToUpload(username);
 
             if (!url?.originalUrl) {
                 throw new Error("Backend did not return an S3 URL");
@@ -108,8 +108,6 @@ export default function ImageSelect() {
             await savePostToDatabase(
                 user?.userId,
                 url?.id,
-                url?.originalUrl,
-                url?.thumbnailUrl,
                 caption);
 
 

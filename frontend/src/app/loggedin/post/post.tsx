@@ -1,8 +1,8 @@
 const API_URL = process.env.EXPO_PUBLIC_API_URL;
 
-export async function fetchPreSignedUrl(username: string) {
+export async function fetchPreSignedUrlToUpload(username: string) {
 
-    const response = await fetch(`${API_URL}/photo/generate-pre-signed-url`, {
+    const response = await fetch(`${API_URL}/photo/generate-pre-signed-url-to-upload`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
@@ -55,8 +55,6 @@ export async function postPhotoToS3(
 export async function savePostToDatabase(
     postedBy: string,
     id: string,
-    imageUrl: string,
-    thumbnailUrl: string,
     caption?: string | null,
 ) {
 
@@ -67,8 +65,6 @@ export async function savePostToDatabase(
         },
         body: JSON.stringify({
             id: id,
-            imageUrl: imageUrl,
-            thumbnailUrl: thumbnailUrl,
             caption: caption,
             postedBy: postedBy,
         }),

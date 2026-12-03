@@ -34,13 +34,27 @@ public class PhotoController {
 
     public record UploadToS3(
             @NotBlank String id,
-            @NotBlank String imageUrl,
-            @NotBlank String thumbnailUrl,
             @NotBlank String caption,
             @NotBlank String postedBy) {
     }
 
-    @PostMapping("/generate-pre-signed-url")
+    public record FetchPhotoById(
+            @NotBlank String username,
+            @NotBlank UUID userId,
+            @NotBlank UUID photoId) {
+    }
+
+    public record PhotoResponse(
+            @NotBlank UUID photoId,
+            @NotBlank String originalUrl,
+            @NotBlank String thumbnailUrl,
+            @NotBlank String caption,
+            @NotBlank int likeCount,
+            @NotBlank UUID postedBy,
+            @NotBlank LocalDateTime postedAt) {
+    }
+
+    @PostMapping("/generate-pre-signed-url-to-upload")
     public ResponseEntity<S3PreSignedUrlResponse> generatePreSignedUrl(@RequestBody UsernameToS3Url entity) {
         UUID id = UUID.randomUUID();
 
@@ -55,8 +69,6 @@ public class PhotoController {
 
         Photo photo = new Photo(
             UUID.fromString(entity.id),
-            entity.imageUrl,
-            entity.thumbnailUrl, 
             entity.caption,
             0,
             UUID.fromString(entity.postedBy),
@@ -67,4 +79,28 @@ public class PhotoController {
         return ResponseEntity.ok().build();
     }
 
+    @PostMapping("/generate-pre-signed-url-to-retrieve-photo")
+    public ResponseEntity<List<PhotoResponse>> generatePreSignedUrlToRetrieve(@RequestBody FetchPhotoById entity) {
+        List<Photo> latestPhotos = photoRepository.findAllByPostedByOrderByPostedAtDesc(entity.userId);
+        List<PhotoResponse> photoResponses = new ArrayList<>();
+
+        for (Photo photo : latestPhotos) {
+            String originalUrl = s3Service.generateUrl(entity.username, HttpMethod.GET, photo.getId(), "original");
+            String thumbnailUrl = s3Service.generateUrl(entity.username, HttpMethod.GET, photo.getId(), "thumbnail");
+            System.out.println("Original URL: " + originalUrl);
+            System.out.println("Thumbnail URL: " + thumbnailUrl);
+
+            photoResponses.add(new PhotoResponse(
+                photo.getId(),
+                originalUrl,
+                thumbnailUrl,
+                photo.getCaption(),
+                photo.getLikeCount(),
+                photo.getPostedBy(),
+                photo.getPostedAt()
+            ));
+        }
+
+        return ResponseEntity.ok().body(photoResponses);
+    }
 }
