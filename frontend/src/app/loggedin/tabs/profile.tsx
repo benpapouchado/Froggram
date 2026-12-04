@@ -4,6 +4,7 @@ import { View, Text, StyleSheet, Image, ScrollView, FlatList, Dimensions, Pressa
 import { useAuth } from "../../../context/AuthContext";
 import { useEffect, useState } from "react";
 import { generatePreSignedUrlToRetrievePhoto } from "../post/photos";
+import FontAwesome from '@expo/vector-icons/FontAwesome';
 
 type PhotoResponse = {
     photoId: string;
@@ -39,9 +40,14 @@ export default function Profile() {
 
     return (
         <SafeAreaView style={styles.container}>
-            <Text>{user?.username}</Text>
+            {!thumbnailView && (
+                <Pressable onPress={() => setThumbnailView(!thumbnailView)} style={styles.backButton}>
+                    <FontAwesome size={28} name="arrow-left" color={'black'} />
+                    <Text style={styles.backButtonText}>Back</Text>
+                </Pressable>
+            )}
+            <Text style={styles.username}>{user?.username}</Text>
             {thumbnailView ? (
-
                 <Pressable onPress={() => setThumbnailView(!thumbnailView)}>
                     <FlatList
                         data={posts.map((post) => ({ uri: post.thumbnailUrl }))}
@@ -69,6 +75,7 @@ export default function Profile() {
                     ))}
                 </ScrollView>
             )}
+            
         </SafeAreaView>
     );
 }
@@ -91,6 +98,24 @@ const styles = StyleSheet.create({
         width: "100%",
         aspectRatio: 1,
         marginBottom: 10,
+    },
+    backButton: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginBottom: 10,
+    },
+    backButtonText: {
+        textAlign: 'left',
+        marginVertical: 10,
+        fontSize: 16,
+        fontWeight: 'bold',
+    },
+    username: {
+        textAlign: 'left',
+        marginVertical: 10,
+        marginLeft: 10,
+        fontSize: 20,
+        fontWeight: 'bold',
     },
 });
 
