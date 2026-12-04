@@ -2,11 +2,12 @@ import { Stack } from "expo-router";
 import { AuthProvider, useAuth } from "../context/AuthContext";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
+import { Button, Text } from "react-native";
 
 SplashScreen.preventAutoHideAsync().catch(() => { });
 
 function RootNavigator() {
-  const { isAuthenticated, loading } = useAuth();
+  const { isAuthenticated, loading, logout } = useAuth();
 
   useEffect(() => {
     if (!loading) {
@@ -19,7 +20,12 @@ function RootNavigator() {
   }
 
   return (
-    <Stack screenOptions={{ headerShown: true }}>
+    <Stack screenOptions={{ headerShown: true,
+      headerRight: () => (
+        isAuthenticated ? <Button onPress={logout} title="Logout" /> : null
+      ),
+    }}>
+      
       <Stack.Protected guard={isAuthenticated}>
         <Stack.Screen name="loggedin"
           options={{
