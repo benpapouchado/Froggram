@@ -1,6 +1,6 @@
 
 import { SafeAreaView } from "react-native-safe-area-context";
-import { View, Text, StyleSheet, Image, ScrollView } from "react-native";
+import { View, Text, StyleSheet, Image, ScrollView, FlatList, Dimensions, Pressable } from "react-native";
 import { useAuth } from "../../../context/AuthContext";
 import { useEffect, useState } from "react";
 import { generatePreSignedUrlToRetrievePhoto } from "../post/photos";
@@ -15,9 +15,14 @@ type PhotoResponse = {
     postedAt: string;
 };
 
+const windowWidth = Dimensions.get('window').width;
+
 export default function Profile() {
     const { user } = useAuth();
     const [posts, setPosts] = useState<PhotoResponse[]>([]);
+    const [thumbnailView, setThumbnailView] = useState<boolean>(true);
+
+
 
     useEffect(() => {
         if (user) {
@@ -34,25 +39,41 @@ export default function Profile() {
 
     return (
         <SafeAreaView style={styles.container}>
-            <ScrollView
-                style={styles.scrollView}
-                contentContainerStyle={styles.scrollContent}
-                showsVerticalScrollIndicator={true}
-            >
-                {posts.map((post) => (
-                    <View key={post.photoId}>
-                        <Image
-                            source={{ uri: post.originalUrl }}
-                            style={styles.image}
-                            resizeMode="cover"
-                        />
-                        <Text>{post.caption}</Text>
-                    </View>
-                ))}
-            </ScrollView>
+            <Text>{user?.username}</Text>
+            {thumbnailView ? (
+
+                <Pressable onPress={() => setThumbnailView(!thumbnailView)}>
+                    <FlatList
+                        data={posts.map((post) => ({ uri: post.thumbnailUrl }))}
+                        numColumns={3}
+                        columnWrapperStyle={grid_styles.row}
+                        renderItem={({ item }) => <Image source={item} style={grid_styles.image} />}
+                    />
+                </Pressable>
+            ) : (
+                <ScrollView
+                    style={styles.scrollView}
+                    contentContainerStyle={styles.scrollContent}
+                    showsVerticalScrollIndicator={true}
+                >
+                    {posts.map((post) => (
+                        <View key={post.photoId}>
+                            <Image
+                                source={{ uri: post.originalUrl }}
+                                style={styles.image}
+                                resizeMode="cover"
+                            />
+
+                            <Text>{post.caption}</Text>
+                        </View>
+                    ))}
+                </ScrollView>
+            )}
         </SafeAreaView>
     );
 }
+
+
 
 const styles = StyleSheet.create({
     container: {
@@ -69,6 +90,18 @@ const styles = StyleSheet.create({
     image: {
         width: "100%",
         aspectRatio: 1,
+        marginBottom: 10,
+    },
+});
+
+const grid_styles = StyleSheet.create({
+    row: {
+        justifyContent: 'space-around',
+        marginBottom: 20,
+    },
+    image: {
+        width: windowWidth / 3 - 2,
+        height: windowWidth / 3 - 2,
         marginBottom: 10,
     },
 });
