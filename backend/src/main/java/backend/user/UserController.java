@@ -54,7 +54,8 @@ public class UserController {
 
         public record UserResponse(
                         @NotNull java.util.UUID userId,
-                        @NotBlank String username) {
+                        @NotBlank String username,
+                        @NotBlank String bio    ) {
         }
 
         public record LoginResponse(
@@ -110,7 +111,8 @@ public class UserController {
                                                 .body(new LoginResponse(
                                                                 new UserResponse(
                                                                                 user.getUserId(),
-                                                                                user.getUsername()),
+                                                                                user.getUsername(),
+                                                                                user.getBio()),
                                                                 accessToken, refreshToken));
                         }
                 }

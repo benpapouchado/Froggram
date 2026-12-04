@@ -14,6 +14,7 @@ import { authenticate, rotateToken } from "@/auth/sign-in-service";
 export interface User {
     userId: string;
     username: string;
+    bio: string;
 }
 
 type ThemeMode = 'light' | 'dark';

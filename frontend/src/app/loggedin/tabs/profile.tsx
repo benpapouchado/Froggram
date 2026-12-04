@@ -5,6 +5,7 @@ import { useAuth } from "../../../context/AuthContext";
 import { useEffect, useState } from "react";
 import { generatePreSignedUrlToRetrievePhoto } from "../post/photos";
 import FontAwesome from '@expo/vector-icons/FontAwesome';
+import { Host, Column } from '@expo/ui';
 
 type PhotoResponse = {
     photoId: string;
@@ -40,22 +41,44 @@ export default function Profile() {
 
     return (
         <SafeAreaView style={styles.container}>
+
             {!thumbnailView && (
                 <Pressable onPress={() => setThumbnailView(!thumbnailView)} style={styles.backButton}>
                     <FontAwesome size={28} name="arrow-left" color={'black'} />
                     <Text style={styles.backButtonText}>Back</Text>
                 </Pressable>
             )}
-            <Text style={styles.username}>{user?.username}</Text>
+
             {thumbnailView ? (
-                <Pressable onPress={() => setThumbnailView(!thumbnailView)}>
-                    <FlatList
-                        data={posts.map((post) => ({ uri: post.thumbnailUrl }))}
-                        numColumns={3}
-                        columnWrapperStyle={grid_styles.row}
-                        renderItem={({ item }) => <Image source={item} style={grid_styles.image} />}
-                    />
-                </Pressable>
+                <>
+                    <View style={{ flexDirection: 'row', gap: 10 }}>
+
+                        <View style={{ flex: 1}}>
+                            <Text style={styles.username}>{user?.username}</Text>
+                            <Text style={styles.bio}>{user?.bio}</Text>
+                        </View>
+
+                        <View style={{ flex: 1 }}>
+                            <Text>Following</Text>
+                            <Text>{user?.following}</Text>
+                        </View>
+
+                        <View style={{ flex: 1}}>
+                            <Text>Followers</Text>
+                            <Text>{user?.followers}</Text>
+                        </View>
+
+                    </View>
+                    <Pressable onPress={() => setThumbnailView(!thumbnailView)}>
+                        <FlatList
+                            data={posts.map((post) => ({ uri: post.thumbnailUrl }))}
+                            numColumns={3}
+                            columnWrapperStyle={grid_styles.row}
+                            renderItem={({ item }) =>
+                                <Image source={item} style={grid_styles.image} />}
+                        />
+                    </Pressable>
+                </>
             ) : (
                 <ScrollView
                     style={styles.scrollView}
@@ -70,12 +93,12 @@ export default function Profile() {
                                 resizeMode="cover"
                             />
 
-                            <Text>{post.caption}</Text>
+                            <Text style={styles.caption}>{post.caption}</Text>
                         </View>
                     ))}
                 </ScrollView>
             )}
-            
+
         </SafeAreaView>
     );
 }
@@ -97,7 +120,7 @@ const styles = StyleSheet.create({
     image: {
         width: "100%",
         aspectRatio: 1,
-        marginBottom: 10,
+        marginVertical: 20,
     },
     backButton: {
         flexDirection: 'row',
@@ -116,6 +139,18 @@ const styles = StyleSheet.create({
         marginLeft: 10,
         fontSize: 20,
         fontWeight: 'bold',
+    },
+    bio: {
+        textAlign: 'left',
+        marginVertical: 10,
+        marginLeft: 10,
+        fontSize: 16,
+    },
+    caption: {
+        textAlign: 'left',
+        marginVertical: 10,
+        marginLeft: 10,
+        fontSize: 16,
     },
 });
 
