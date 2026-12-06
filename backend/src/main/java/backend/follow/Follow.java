@@ -1,26 +1,38 @@
 package backend.follow;
 
 import java.util.UUID;
+import backend.user.User;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 
 @Entity
 @Table(name = "follow")
 public class Follow {
 
     @Id
-    @Column(name = "follower_id")
-    private UUID followerId;
+    private FollowId id;
 
-    @Column(name = "followee_id")
-    private UUID followeeId;
+    @ManyToOne
+    @MapsId("followerId")
+    @JoinColumn(name = "follower_id")
+    private User follower;
 
-    private Follow(UUID followerId, UUID followeeId) {
-        this.followerId = followerId;
-        this.followeeId = followeeId;
+    @ManyToOne
+    @MapsId("followingId")
+    @JoinColumn(name = "following_id")
+    private User following;
+
+    private Follow(User follower, User followee) {
+        this.follower = follower;
+        this.following = followee;
+    }
+
+    public UUID getFollowerId() {
+        return id.getFollowerId();
+    }
+
+    public UUID getFolloweeId() {
+        return id.getFollowingId();
     }
 
 }

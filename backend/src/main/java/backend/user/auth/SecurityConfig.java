@@ -38,7 +38,8 @@ public class SecurityConfig {
 
                 .requestMatchers(
                     HttpMethod.GET,
-                    "/api/user/hello"
+                    "/api/user/hello",
+                    "/follow/connections/{userId}"
                 ).permitAll()
 
                 .anyRequest().authenticated()

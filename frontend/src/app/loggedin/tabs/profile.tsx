@@ -5,7 +5,7 @@ import { useAuth } from "../../../context/AuthContext";
 import { useEffect, useState } from "react";
 import { generatePreSignedUrlToRetrievePhoto } from "../post/photos";
 import FontAwesome from '@expo/vector-icons/FontAwesome';
-import { Host, Column } from '@expo/ui';
+import { fetchFollowConnections } from "../follow_connections/follow";
 
 type PhotoResponse = {
     photoId: string;
@@ -17,17 +17,29 @@ type PhotoResponse = {
     postedAt: string;
 };
 
+type FollowConnections = {
+    following: string[];
+    followers: string[];
+};
+
 const windowWidth = Dimensions.get('window').width;
 
 export default function Profile() {
     const { user } = useAuth();
     const [posts, setPosts] = useState<PhotoResponse[]>([]);
+    const [followConnections, setFollowConnections] = useState<FollowConnections>({
+        following: [],
+        followers: []
+    });
     const [thumbnailView, setThumbnailView] = useState<boolean>(true);
-
-
 
     useEffect(() => {
         if (user) {
+            fetchFollowConnections(user.userId)
+                .then(setFollowConnections)
+                .catch((error) => {
+                    console.error("Error fetching follow connections:", error);
+                });
             generatePreSignedUrlToRetrievePhoto(
                 user.username,
                 user.userId
@@ -45,27 +57,26 @@ export default function Profile() {
             {!thumbnailView && (
                 <Pressable onPress={() => setThumbnailView(!thumbnailView)} style={styles.backButton}>
                     <FontAwesome size={28} name="arrow-left" color={'black'} />
-                    <Text style={styles.backButtonText}>Back</Text>
                 </Pressable>
             )}
 
             {thumbnailView ? (
                 <>
-                    <View style={{ flexDirection: 'row', gap: 10 }}>
+                    <View style={styles.bar}>
 
-                        <View style={{ flex: 1}}>
+                        <View style={{ flex: 1 }}>
                             <Text style={styles.username}>{user?.username}</Text>
                             <Text style={styles.bio}>{user?.bio}</Text>
                         </View>
 
                         <View style={{ flex: 1 }}>
+                            <Text>{followConnections?.following.length}</Text>                            
                             <Text>Following</Text>
-                            <Text>{user?.following}</Text>
                         </View>
 
-                        <View style={{ flex: 1}}>
+                        <View style={{ flex: 1 }}>
+                            <Text>{followConnections?.followers.length}</Text>                            
                             <Text>Followers</Text>
-                            <Text>{user?.followers}</Text>
                         </View>
 
                     </View>
@@ -116,6 +127,13 @@ const styles = StyleSheet.create({
     scrollContent: {
         alignItems: "center",
         paddingBottom: 30,
+    },
+    bar: {
+        flexDirection: 'row',
+        gap: 10,
+        backgroundColor: '#f1e7f5f4',
+        padding: 10,
+        alignItems: 'center'
     },
     image: {
         width: "100%",

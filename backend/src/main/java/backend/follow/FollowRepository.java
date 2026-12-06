@@ -1,5 +1,17 @@
 package backend.follow;
+import java.util.*;
+import backend.user.User;
 
-public class FollowRepository {
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+
+public interface FollowRepository extends JpaRepository<Follow, FollowId> {
+    @Query("SELECT f.following FROM Follow f WHERE f.follower.id = :followerId")
+    List<User> findByFollowerId(UUID followerId);
+
+    @Query("SELECT f.follower FROM Follow f WHERE f.following.id = :followingId")
+    List<User> findByFollowingId(UUID followingId);
+
+
 
 }
