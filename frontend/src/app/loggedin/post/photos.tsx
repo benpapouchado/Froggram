@@ -1,7 +1,6 @@
 const API_URL = process.env.EXPO_PUBLIC_API_URL;
 
 export async function generatePreSignedUrlToRetrievePhoto(
-    username: string,
     userId: string
 ) {
     const response = await fetch(`${API_URL}/photo/generate-pre-signed-url-to-retrieve-photo`, {
@@ -10,7 +9,6 @@ export async function generatePreSignedUrlToRetrievePhoto(
             "Content-Type": "application/json",
         },
         body: JSON.stringify({
-            username: username,
             userId: userId
         }),
     });

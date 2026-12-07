@@ -21,17 +21,17 @@ public class S3Service {
         this.s3client = s3client;
     }
 
-    public String generateKey(String username, String size, UUID id){
-        return username + "/" +  id.toString() + "/" + size;
+    public String generateKey(UUID userId, String size, UUID photoId){
+        return userId.toString() + "/" +  photoId.toString() + "/" + size;
     }
 
-    public String generateUrl(String username, HttpMethod httpMethod, UUID id, String size) {
+    public String generateUrl(UUID userId, HttpMethod httpMethod, UUID id, String size) {
 
         Date expiration = new Date(
             System.currentTimeMillis() + 5 * 60 * 1000
         );
 
-        String key = generateKey(username, size, id);
+        String key = generateKey(userId, size, id);
 
         AmazonS3 amazonS3 = s3client.getAmazonS3Client();
 

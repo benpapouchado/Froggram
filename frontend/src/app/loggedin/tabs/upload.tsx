@@ -75,13 +75,13 @@ export default function ImageSelect() {
                 throw new Error("No image selected");
             }
 
-            const username = user?.username;
+            const userId = user?.userId;
 
-            if (!username) {
-                throw new Error("Username unavailable");
+            if (!userId) {
+                throw new Error("User ID unavailable");
             }
 
-            const url = await fetchPreSignedUrlToUpload(username);
+            const url = await fetchPreSignedUrlToUpload(userId);
 
             if (!url?.originalUrl) {
                 throw new Error("Backend did not return an S3 URL");
@@ -93,7 +93,7 @@ export default function ImageSelect() {
 
             const thumbnail = await createThumbnail(image);
 
-            postPhotoToS3(
+            await postPhotoToS3(
                 image,
                 url.originalUrl,
                 mimeType || "image/jpeg"
@@ -113,7 +113,6 @@ export default function ImageSelect() {
 
         } catch (err: any) {
             console.error("UPLOAD ERROR:", err);
-
             setError(err.message || "Upload failed");
         }
     };

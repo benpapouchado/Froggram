@@ -22,8 +22,8 @@ public class PhotoController {
         this.photoRepository = photoRepository;
     }
 
-    public record UsernameToS3Url(
-            @NotBlank String username) {
+    public record UserIdToS3Url(
+            @NotBlank UUID userId) {
     }
 
     public record S3PreSignedUrlResponse(
@@ -55,11 +55,11 @@ public class PhotoController {
     }
 
     @PostMapping("/generate-pre-signed-url-to-upload")
-    public ResponseEntity<S3PreSignedUrlResponse> generatePreSignedUrl(@RequestBody UsernameToS3Url entity) {
+    public ResponseEntity<S3PreSignedUrlResponse> generatePreSignedUrl(@RequestBody UserIdToS3Url entity) {
         UUID id = UUID.randomUUID();
 
-        String originalUrl = s3Service.generateUrl(entity.username, HttpMethod.PUT, id, "original");
-        String thumbnailUrl = s3Service.generateUrl(entity.username, HttpMethod.PUT, id, "thumbnail");
+        String originalUrl = s3Service.generateUrl(entity.userId, HttpMethod.PUT, id, "original");
+        String thumbnailUrl = s3Service.generateUrl(entity.userId, HttpMethod.PUT, id, "thumbnail");
 
         return ResponseEntity.ok().body(new S3PreSignedUrlResponse(originalUrl, thumbnailUrl, id));
     }
@@ -85,8 +85,8 @@ public class PhotoController {
         List<PhotoResponse> photoResponses = new ArrayList<>();
 
         for (Photo photo : latestPhotos) {
-            String originalUrl = s3Service.generateUrl(entity.username, HttpMethod.GET, photo.getId(), "original");
-            String thumbnailUrl = s3Service.generateUrl(entity.username, HttpMethod.GET, photo.getId(), "thumbnail");
+            String originalUrl = s3Service.generateUrl(entity.userId, HttpMethod.GET, photo.getId(), "original");
+            String thumbnailUrl = s3Service.generateUrl(entity.userId, HttpMethod.GET, photo.getId(), "thumbnail");
 
             photoResponses.add(new PhotoResponse(
                 photo.getId(),
