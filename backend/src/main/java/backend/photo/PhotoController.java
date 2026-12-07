@@ -69,6 +69,7 @@ public class PhotoController {
 
         Photo photo = new Photo(
             UUID.fromString(entity.id),
+            true,
             entity.caption,
             0,
             UUID.fromString(entity.postedBy),

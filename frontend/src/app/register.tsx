@@ -12,6 +12,9 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Stack, useRouter } from 'expo-router';
 import { register } from "../auth/sign-in-service";
 import CustomDatePicker from './Date/CustomDatePicker';
+import * as ImagePicker from 'expo-image-picker';
+import { Alert } from "react-native";
+import { Image } from "expo-image";
 
 export default function Register() {
 
@@ -23,6 +26,31 @@ export default function Register() {
     const [loading, setLoading] = useState(false);
     const router = useRouter();
 
+    const [image, setImage] = useState<string | null>(null);
+    const [mimeType, setMimeType] = useState<string | null>(null);
+
+    const pickImage = async () => {
+
+        const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+        if (!permissionResult.granted) {
+            Alert.alert('Permission required', 'Permission to access the media library is required.');
+            return;
+        }
+
+        let result = await ImagePicker.launchImageLibraryAsync({
+            mediaTypes: ['images', 'videos'],
+            allowsEditing: true,
+            aspect: [16, 9],
+            quality: 1,
+        });
+
+        if (!result.canceled) {
+            setImage(result.assets[0].uri);
+            setMimeType(result.assets[0].mimeType || "image/jpeg");
+        }
+    };
+
     const handleRegister = async () => {
         try {
             setError("");
@@ -32,7 +60,7 @@ export default function Register() {
             setError(err.message || "Login failed");
         } finally {
             setLoading(false);
-            if(error === ""){
+            if (error === "") {
                 router.push('../sign-in');
             }
         }
@@ -42,6 +70,25 @@ export default function Register() {
         <SafeAreaView style={styles.container}>
             <View style={styles.form}>
                 <Text style={styles.title}>Register</Text>
+
+                <Pressable onPress={pickImage}>
+                    {image ? (
+                        <Image
+                            source={image}
+                            style={{
+                                width: 130,
+                                height: 130,
+                                borderRadius: 65,
+                            }}
+                            contentFit="cover"
+                        />
+                    ) : (
+                        <>
+                            <Image source={require('../../assets/images/profile-pic/profile_pic.png')}
+                                style={{ width: 130, height: 130 }} />
+                            <Text style={styles.buttonText}>Pick Image</Text></>
+                    )}
+                </Pressable>
 
                 <Text>Username</Text>
                 <TextInput
@@ -82,7 +129,7 @@ export default function Register() {
                 ) : null}
 
                 <Pressable
-                    
+
                     onPress={handleRegister}
                     disabled={loading}
                     style={styles.button}
@@ -128,7 +175,7 @@ const styles = StyleSheet.create({
         alignItems: "center",
     },
     buttonText: {
-        color: "#fff",
+        color: "#000000",
         fontSize: 16,
         fontWeight: "bold",
     },

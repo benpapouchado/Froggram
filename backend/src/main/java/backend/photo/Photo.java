@@ -18,6 +18,9 @@ public class Photo {
     @Column(name = "photo_id")
     private UUID photoId;
 
+    @Column (name = "profile_picture", nullable = true)
+    private boolean profilePicture;
+
     @Column(name = "caption", length = 300, nullable = true)
     private String caption;
 
@@ -32,9 +35,10 @@ public class Photo {
 
     public Photo(){}
 
-    public Photo(UUID photoId, String caption,
+    public Photo(UUID photoId, boolean profilePicture, String caption,
             int likeCount, UUID postedBy, LocalDateTime postedAt) {
         this.photoId = photoId;
+        this.profilePicture = profilePicture;
         this.caption = caption;
         this.likeCount = likeCount;
         this.postedBy = postedBy;
@@ -47,6 +51,14 @@ public class Photo {
 
     public void setId(UUID photoId) {
         this.photoId = photoId;
+    }
+
+    public boolean isProfilePicture() {
+        return profilePicture;
+    }
+
+    public void setProfilePicture(boolean profilePicture) {
+        this.profilePicture = profilePicture;
     }
 
     public String getCaption() {

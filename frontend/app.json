@@ -34,7 +34,14 @@
         }
       ],
       "expo-secure-store",
-      "expo-asset"
+      [
+        "expo-asset",
+        {
+          "assets": [
+            "./assets/images/profile-pic/profile_pic.png"
+          ]
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
