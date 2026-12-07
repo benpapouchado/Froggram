@@ -40,6 +40,7 @@ export function LoginForm() {
             <View style={styles.form}>
                 <Text style={styles.title}>Login</Text>
 
+                <Text>Username</Text>
                 <TextInput
                     style={styles.input}
                     placeholder="Username"
@@ -49,6 +50,7 @@ export function LoginForm() {
                     autoCorrect={false}
                 />
 
+                <Text>Password</Text>
                 <TextInput
                     style={styles.input}
                     placeholder="Password"
@@ -61,14 +63,14 @@ export function LoginForm() {
                     <Text style={styles.error}>{error}</Text>
                 ) : null}
 
-                <Pressable onPress={handleLogin} disabled={loading}>
-                <Text>{loading ? "Logging in..." : "Login"}</Text>
+                <Pressable onPress={handleLogin} disabled={loading} style={styles.loginButton}>
+                    <Text style={styles.buttonText}>{loading ? "Logging in..." : "Login"}</Text>
                 </Pressable>
 
-                <Text>OR</Text>
+                <Text style={{ textAlign: "center" }}>OR</Text>
 
-                <Pressable onPress={() => router.navigate('/register')}>
-                <Text>Create Account</Text>
+                <Pressable onPress={() => router.navigate('/register')} style={styles.registerButton}>
+                    <Text style={styles.buttonText}>Create Account</Text>
                 </Pressable>
 
             </View>
@@ -99,5 +101,30 @@ const styles = StyleSheet.create({
     },
     error: {
         color: "red",
+    },
+        loginButton: {
+        marginTop: 20,
+        marginBottom: 10,
+        borderRadius: 10,
+        overflow: "hidden",
+        borderWidth: 1,
+        backgroundColor: "#c6310f",
+        padding: 15,
+        alignItems: "center",
+    },
+        registerButton: {
+        marginTop: 20,
+        borderRadius: 10,
+        overflow: "hidden",
+        borderWidth: 1,
+        backgroundColor: "black",
+        color: "white",
+        padding: 15,
+        alignItems: "center",
+    },
+    buttonText: {
+        color: "#fff",
+        fontSize: 16,
+        fontWeight: "bold",
     },
 });

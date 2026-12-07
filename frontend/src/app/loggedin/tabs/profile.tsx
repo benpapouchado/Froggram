@@ -41,7 +41,6 @@ export default function Profile() {
                     console.error("Error fetching follow connections:", error);
                 });
             generatePreSignedUrlToRetrievePhoto(
-                user.username,
                 user.userId
             )
                 .then(setPosts)
@@ -62,13 +61,19 @@ export default function Profile() {
 
             {thumbnailView ? (
                 <>
+                <Text style={styles.username}>{user?.username}</Text>
                     <View style={styles.bar}>
 
                         <View style={{ flex: 1 }}>
-                            <Text style={styles.username}>{user?.username}</Text>
+                            
                             <Text style={styles.bio}>{user?.bio}</Text>
                         </View>
 
+                        <View style={{ flex: 1 }}>
+                            <Text>{posts.length}</Text>                            
+                            <Text>Posts</Text>
+                        </View>
+                        
                         <View style={{ flex: 1 }}>
                             <Text>{followConnections?.following.length}</Text>                            
                             <Text>Following</Text>

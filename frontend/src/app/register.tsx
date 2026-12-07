@@ -6,6 +6,7 @@ import {
     Button,
     Text,
     StyleSheet,
+    Pressable,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Stack, useRouter } from 'expo-router';
@@ -42,6 +43,7 @@ export default function Register() {
             <View style={styles.form}>
                 <Text style={styles.title}>Register</Text>
 
+                <Text>Username</Text>
                 <TextInput
                     style={styles.input}
                     placeholder="Username"
@@ -51,6 +53,7 @@ export default function Register() {
                     autoCorrect={false}
                 />
 
+                <Text>Password</Text>
                 <TextInput
                     style={styles.input}
                     placeholder="Password"
@@ -59,6 +62,7 @@ export default function Register() {
                     secureTextEntry
                 />
 
+                <Text>Bio</Text>
                 <TextInput
                     style={styles.input}
                     placeholder="Bio. Can be changed"
@@ -66,6 +70,7 @@ export default function Register() {
                     onChangeText={setBio}
                 />
 
+                <Text>Date of Birth</Text>
                 <CustomDatePicker
                     date={dateOfBirth}
                     onDateChange={(selectedDate) => {
@@ -76,11 +81,14 @@ export default function Register() {
                     <Text style={styles.error}>{error}</Text>
                 ) : null}
 
-                <Button
-                    title="Create Account"
+                <Pressable
+                    
                     onPress={handleRegister}
                     disabled={loading}
-                />
+                    style={styles.button}
+                >
+                    <Text style={styles.buttonText}>Create Account</Text>
+                </Pressable>
             </View>
         </SafeAreaView>
     );
@@ -109,5 +117,19 @@ const styles = StyleSheet.create({
     },
     error: {
         color: "red",
+    },
+    button: {
+        marginTop: 20,
+        borderRadius: 10,
+        overflow: "hidden",
+        borderWidth: 1,
+        backgroundColor: "#c6310f",
+        padding: 15,
+        alignItems: "center",
+    },
+    buttonText: {
+        color: "#fff",
+        fontSize: 16,
+        fontWeight: "bold",
     },
 });
