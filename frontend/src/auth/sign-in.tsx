@@ -4,10 +4,11 @@ import { Stack, useRouter } from 'expo-router';
 import {
     View,
     TextInput,
-    Button,
+    Keyboard,
     Text,
     StyleSheet,
-    Pressable
+    Pressable,
+    TouchableWithoutFeedback
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuth } from "@/context/AuthContext";
@@ -36,45 +37,47 @@ export function LoginForm() {
     };
 
     return (
-        <SafeAreaView style={styles.container}>
-            <View style={styles.form}>
-                <Text style={styles.title}>Login</Text>
+        <TouchableWithoutFeedback onPress={Keyboard.dismiss} >
+            <SafeAreaView style={styles.container}>
+                <View style={styles.form}>
+                    <Text style={styles.title}>Login</Text>
 
-                <Text>Username</Text>
-                <TextInput
-                    style={styles.input}
-                    placeholder="Username"
-                    value={username.trim()}
-                    onChangeText={setUsername}
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                />
+                    <Text>Username</Text>
+                    <TextInput
+                        style={styles.input}
+                        placeholder="Username"
+                        value={username.trim()}
+                        onChangeText={setUsername}
+                        autoCapitalize="none"
+                        autoCorrect={false}
+                    />
 
-                <Text>Password</Text>
-                <TextInput
-                    style={styles.input}
-                    placeholder="Password"
-                    value={password.trim()}
-                    onChangeText={setPassword}
-                    secureTextEntry
-                />
+                    <Text>Password</Text>
+                    <TextInput
+                        style={styles.input}
+                        placeholder="Password"
+                        value={password.trim()}
+                        onChangeText={setPassword}
+                        secureTextEntry
+                    />
 
-                {error ? (
-                    <Text style={styles.error}>{error}</Text>
-                ) : null}
+                    {error ? (
+                        <Text style={styles.error}>{error}</Text>
+                    ) : null}
 
-                <Pressable onPress={handleLogin} disabled={loading} style={styles.loginButton}>
-                    <Text style={styles.buttonText}>{loading ? "Logging in..." : "Login"}</Text>
-                </Pressable>
+                    <Pressable onPress={handleLogin} disabled={loading} style={styles.loginButton}>
+                        <Text style={styles.buttonText}>{loading ? "Logging in..." : "Login"}</Text>
+                    </Pressable>
 
-                <Text style={{ textAlign: "center" }}>OR</Text>
+                    <Text style={{ textAlign: "center" }}>OR</Text>
 
-                <Pressable onPress={() => router.navigate('/register')} style={styles.registerButton}>
-                    <Text style={styles.buttonText}>Create Account</Text>
-                </Pressable>
+                    <Pressable onPress={() => router.navigate('/register')} style={styles.registerButton}>
+                        <Text style={styles.buttonText}>Create Account</Text>
+                    </Pressable>
 
-            </View>
-        </SafeAreaView>
+                </View>
+            </SafeAreaView>
+        </TouchableWithoutFeedback>
     );
 }
 
@@ -102,7 +105,7 @@ const styles = StyleSheet.create({
     error: {
         color: "red",
     },
-        loginButton: {
+    loginButton: {
         marginTop: 20,
         marginBottom: 10,
         borderRadius: 10,
@@ -112,7 +115,7 @@ const styles = StyleSheet.create({
         padding: 15,
         alignItems: "center",
     },
-        registerButton: {
+    registerButton: {
         marginTop: 20,
         borderRadius: 10,
         overflow: "hidden",

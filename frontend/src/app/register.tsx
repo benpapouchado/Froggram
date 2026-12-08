@@ -7,13 +7,14 @@ import {
     Text,
     StyleSheet,
     Pressable,
+    TouchableWithoutFeedback,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Stack, useRouter } from 'expo-router';
 import { register } from "../auth/sign-in-service";
 import CustomDatePicker from './Date/CustomDatePicker';
 import * as ImagePicker from 'expo-image-picker';
-import { Alert } from "react-native";
+import { Alert, Keyboard } from "react-native";
 import { Image } from "expo-image";
 
 export default function Register() {
@@ -66,78 +67,101 @@ export default function Register() {
         }
     };
 
-    return (
-        <SafeAreaView style={styles.container}>
-            <View style={styles.form}>
-                <Text style={styles.title}>Register</Text>
-
-                <Pressable onPress={pickImage}>
-                    {image ? (
-                        <Image
-                            source={image}
-                            style={{
-                                width: 130,
-                                height: 130,
-                                borderRadius: 65,
-                            }}
-                            contentFit="cover"
-                        />
-                    ) : (
-                        <>
-                            <Image source={require('../../assets/images/profile-pic/profile_pic.png')}
-                                style={{ width: 130, height: 130 }} />
-                            <Text style={styles.buttonText}>Pick Image</Text></>
-                    )}
-                </Pressable>
-
-                <Text>Username</Text>
+    const input = (input: string, placeholder: string) => (
+        <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+            <View style={{ flex: 1 }}>
                 <TextInput
                     style={styles.input}
-                    placeholder="Username"
-                    value={username}
+                    placeholder={placeholder}
+                    placeholderTextColor="#A0A0A0"
+                    value={input}
                     onChangeText={setUsername}
                     autoCapitalize="none"
                     autoCorrect={false}
+                    onPress={Keyboard.dismiss}
                 />
-
-                <Text>Password</Text>
-                <TextInput
-                    style={styles.input}
-                    placeholder="Password"
-                    value={password}
-                    onChangeText={setPassword}
-                    secureTextEntry
-                />
-
-                <Text>Bio</Text>
-                <TextInput
-                    style={styles.input}
-                    placeholder="Bio. Can be changed"
-                    value={bio}
-                    onChangeText={setBio}
-                />
-
-                <Text>Date of Birth</Text>
-                <CustomDatePicker
-                    date={dateOfBirth}
-                    onDateChange={(selectedDate) => {
-                        setDateOfBirth(selectedDate);
-                    }}
-                />
-                {error ? (
-                    <Text style={styles.error}>{error}</Text>
-                ) : null}
-
-                <Pressable
-
-                    onPress={handleRegister}
-                    disabled={loading}
-                    style={styles.button}
-                >
-                    <Text style={styles.buttonText}>Create Account</Text>
-                </Pressable>
             </View>
-        </SafeAreaView>
+        </TouchableWithoutFeedback>
+    );
+
+    const size = 220;
+
+    return (
+        <TouchableWithoutFeedback onPress={Keyboard.dismiss} >
+            <SafeAreaView style={styles.container}>
+                <View style={styles.form}>
+                    <Text style={styles.title}>Register</Text>
+
+                    <View style={{ alignItems: 'center', justifyContent: 'center', marginBottom: 20 }}>
+                        <Pressable onPress={pickImage}>
+                            {image ? (
+                                <Image
+                                    source={image}
+                                    style={{
+                                        width: size,
+                                        height: size,
+                                        borderRadius: size / 2,
+                                    }}
+                                    contentFit="cover"
+                                />
+                            ) : (
+                                <>
+                                    <Image source={require('../../assets/images/profile-pic/profile_pic.png')}
+                                        style={{ width: size, height: size }} />
+                                    <Text style={styles.buttonText}>Pick Image</Text></>
+                            )}
+                        </Pressable>
+                    </View>
+
+                    <TextInput
+                        style={styles.input}
+                        placeholder="Username"
+                        placeholderTextColor="#A0A0A0"
+                        value={username}
+                        onChangeText={setUsername}
+                        autoCapitalize="none"
+                        autoCorrect={false}
+                    />
+
+                    <TextInput
+                        style={styles.input}
+                        placeholder="Password"
+                        placeholderTextColor="#A0A0A0"
+                        value={password}
+                        onChangeText={setPassword}
+                        secureTextEntry
+                    />
+
+                    <TextInput
+                        style={styles.input}
+                        placeholder="Bio"
+                        placeholderTextColor="#A0A0A0"
+                        value={bio}
+                        onChangeText={setBio}
+                    />
+
+                    <Text>Date of Birth</Text>
+                    <CustomDatePicker
+                        date={dateOfBirth}
+                        onDateChange={(selectedDate) => {
+                            setDateOfBirth(selectedDate);
+                        }}
+                    />
+                    {error ? (
+                        <Text style={styles.error}>{error}</Text>
+                    ) : null}
+
+                    <Pressable
+
+                        onPress={handleRegister}
+                        disabled={loading}
+                        style={styles.button}
+                    >
+                        <Text style={styles.buttonText}>Create Account</Text>
+                    </Pressable>
+                </View>
+            </SafeAreaView>
+        </TouchableWithoutFeedback>
     );
 }
 
@@ -161,6 +185,7 @@ const styles = StyleSheet.create({
         borderRadius: 10,
         padding: 14,
         fontSize: 16,
+        color: "#000000",
     },
     error: {
         color: "red",
@@ -178,5 +203,6 @@ const styles = StyleSheet.create({
         color: "#000000",
         fontSize: 16,
         fontWeight: "bold",
+        alignSelf: "center",
     },
 });
