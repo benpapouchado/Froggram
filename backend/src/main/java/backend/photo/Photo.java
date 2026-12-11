@@ -28,15 +28,19 @@ public class Photo {
     @Column(name = "posted_at")
     private LocalDateTime postedAt;
 
+    @Column (name = "is_profile_picture")
+    private boolean isProfilePicture;
+
     public Photo(){}
 
-    public Photo(UUID photoId, String caption,
-            int likeCount, UUID postedBy, LocalDateTime postedAt) {
+    public Photo(UUID photoId, String caption, int likeCount,
+        UUID postedBy, LocalDateTime postedAt, boolean isProfilePicture) {
         this.photoId = photoId;
         this.caption = caption;
         this.likeCount = likeCount;
         this.postedBy = postedBy;
         this.postedAt = postedAt;
+        this.isProfilePicture = isProfilePicture;
     }
 
     public UUID getId() {
@@ -79,4 +83,11 @@ public class Photo {
         this.postedAt = postedAt;
     }
     
+    public boolean getIsProfilePicture() {
+        return isProfilePicture;
+    }
+
+    public void setIsProfilePicture(boolean isProfilePicture) {
+        this.isProfilePicture = isProfilePicture;
+    }
 }

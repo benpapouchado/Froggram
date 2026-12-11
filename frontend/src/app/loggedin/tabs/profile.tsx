@@ -41,7 +41,8 @@ export default function Profile() {
                     console.error("Error fetching follow connections:", error);
                 });
             generatePreSignedUrlToRetrievePhoto(
-                user.userId
+                user.userId,
+                true
             )
                 .then(setPosts)
                 .catch((error) => {

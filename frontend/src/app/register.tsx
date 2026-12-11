@@ -16,6 +16,15 @@ import CustomDatePicker from './Date/CustomDatePicker';
 import * as ImagePicker from 'expo-image-picker';
 import { Alert, Keyboard } from "react-native";
 import { Image } from "expo-image";
+import { pickImage, upload } from "../app/loggedin/post/uploader";
+
+type RegisterResponse = {
+    userId: string;
+    username: string;
+    password: string;
+    bio: string;
+    dateOfBirth: Date;
+};
 
 export default function Register() {
 
@@ -30,33 +39,17 @@ export default function Register() {
     const [image, setImage] = useState<string | null>(null);
     const [mimeType, setMimeType] = useState<string | null>(null);
 
-    const pickImage = async () => {
-
-        const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
-
-        if (!permissionResult.granted) {
-            Alert.alert('Permission required', 'Permission to access the media library is required.');
-            return;
-        }
-
-        let result = await ImagePicker.launchImageLibraryAsync({
-            mediaTypes: ['images', 'videos'],
-            allowsEditing: true,
-            aspect: [16, 9],
-            quality: 1,
-        });
-
-        if (!result.canceled) {
-            setImage(result.assets[0].uri);
-            setMimeType(result.assets[0].mimeType || "image/jpeg");
-        }
-    };
-
     const handleRegister = async () => {
         try {
             setError("");
 
-            await register(username, password, bio, dateOfBirth);
+            const createdUser = await register(username, password, bio, dateOfBirth);
+            const userId = createdUser.userId;
+            if (image && mimeType) {
+                await upload(true, { uri: image, mimeType: mimeType }, userId, bio);
+            }
+
+
         } catch (err: any) {
             setError(err.message || "Login failed");
         } finally {
@@ -67,23 +60,6 @@ export default function Register() {
         }
     };
 
-    const input = (input: string, placeholder: string) => (
-        <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
-            <View style={{ flex: 1 }}>
-                <TextInput
-                    style={styles.input}
-                    placeholder={placeholder}
-                    placeholderTextColor="#A0A0A0"
-                    value={input}
-                    onChangeText={setUsername}
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    onPress={Keyboard.dismiss}
-                />
-            </View>
-        </TouchableWithoutFeedback>
-    );
-
     const size = 220;
 
     return (
@@ -93,7 +69,13 @@ export default function Register() {
                     <Text style={styles.title}>Register</Text>
 
                     <View style={{ alignItems: 'center', justifyContent: 'center', marginBottom: 20 }}>
-                        <Pressable onPress={pickImage}>
+                        <Pressable onPress={async () => {
+                            const selectedImage = await pickImage();
+                            if (selectedImage) {
+                                setImage(selectedImage.uri);
+                                setMimeType(selectedImage.mimeType);
+                            }
+                        }}>
                             {image ? (
                                 <Image
                                     source={image}
