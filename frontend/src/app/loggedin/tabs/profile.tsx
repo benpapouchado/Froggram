@@ -15,6 +15,7 @@ type PhotoResponse = {
     likeCount: number;
     postedBy: string;
     postedAt: string;
+    isProfilePicture: boolean;
 };
 
 type FollowConnections = {
@@ -51,6 +52,11 @@ export default function Profile() {
         }
     }, [user]);
 
+    const size = 150;
+
+    const profile_pic = posts.filter((post) => (post.isProfilePicture === true));
+    const photos = posts.filter((post) => (post.isProfilePicture === false));
+
     return (
         <SafeAreaView style={styles.container}>
 
@@ -62,33 +68,45 @@ export default function Profile() {
 
             {thumbnailView ? (
                 <>
-                <Text style={styles.username}>{user?.username}</Text>
+                    <Text style={styles.username}>{user?.username}</Text>
                     <View style={styles.bar}>
 
                         <View style={{ flex: 1 }}>
-                            
-                            <Text style={styles.bio}>{user?.bio}</Text>
+                            {profile_pic.length > 0 ?
+                                <Image
+                                    source={{ uri: profile_pic[0].originalUrl }}
+                                    style={{ width: size, height: size }} 
+                                    resizeMode="cover"
+                                /> :
+                                <Image source={require('../../../../assets/images/profile-pic/profile_pic.png')}
+                                    style={{ width: size, height: size }} />}
+
                         </View>
 
                         <View style={{ flex: 1 }}>
-                            <Text>{posts.length}</Text>                            
+                            <Text>{photos.length}</Text>
                             <Text>Posts</Text>
                         </View>
-                        
+
                         <View style={{ flex: 1 }}>
-                            <Text>{followConnections?.following.length}</Text>                            
+                            <Text>{followConnections?.following.length}</Text>
                             <Text>Following</Text>
                         </View>
 
                         <View style={{ flex: 1 }}>
-                            <Text>{followConnections?.followers.length}</Text>                            
+                            <Text>{followConnections?.followers.length}</Text>
                             <Text>Followers</Text>
                         </View>
 
                     </View>
+
+                    <View style={{ flex: 1 }}>
+                        <Text style={styles.bio}>{user?.bio}</Text>
+                    </View>
+
                     <Pressable onPress={() => setThumbnailView(!thumbnailView)}>
                         <FlatList
-                            data={posts.map((post) => ({ uri: post.thumbnailUrl }))}
+                            data={photos.map((post) => ({ uri: post.thumbnailUrl }))}
                             numColumns={3}
                             columnWrapperStyle={grid_styles.row}
                             renderItem={({ item }) =>
@@ -102,7 +120,7 @@ export default function Profile() {
                     contentContainerStyle={styles.scrollContent}
                     showsVerticalScrollIndicator={true}
                 >
-                    {posts.map((post) => (
+                    {photos.map((post) => (
                         <View key={post.photoId}>
                             <Image
                                 source={{ uri: post.originalUrl }}

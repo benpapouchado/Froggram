@@ -10,21 +10,12 @@ import {
     TouchableWithoutFeedback,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Stack, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { register } from "../auth/sign-in-service";
 import CustomDatePicker from './Date/CustomDatePicker';
-import * as ImagePicker from 'expo-image-picker';
-import { Alert, Keyboard } from "react-native";
+import { Keyboard } from "react-native";
 import { Image } from "expo-image";
 import { pickImage, upload } from "../app/loggedin/post/uploader";
-
-type RegisterResponse = {
-    userId: string;
-    username: string;
-    password: string;
-    bio: string;
-    dateOfBirth: Date;
-};
 
 export default function Register() {
 

@@ -62,10 +62,9 @@ public class PhotoController {
     public ResponseEntity<S3PreSignedUrlResponse> generatePreSignedUrl(@RequestBody UserIdToS3Url entity) {
         UUID id = UUID.randomUUID();
 
-        String key = entity.isProfilePicture ? "/profile-picture" : "";
 
-        String originalUrl = s3Service.generateUrl(entity.userId, HttpMethod.PUT, id, "original" + key);
-        String thumbnailUrl = s3Service.generateUrl(entity.userId, HttpMethod.PUT, id, "thumbnail" + key);
+        String originalUrl = s3Service.generateUrl(entity.userId, HttpMethod.PUT, id, "original");
+        String thumbnailUrl = s3Service.generateUrl(entity.userId, HttpMethod.PUT, id, "thumbnail");
 
         return ResponseEntity.ok().body(new S3PreSignedUrlResponse(originalUrl, thumbnailUrl, id));
     }
@@ -94,8 +93,8 @@ public class PhotoController {
         String key = entity.isProfilePicture ? "/profile-picture" : "";
 
         for (Photo photo : latestPhotos) {
-            String originalUrl = s3Service.generateUrl(entity.userId, HttpMethod.GET, photo.getId(), "original" + key);
-            String thumbnailUrl = s3Service.generateUrl(entity.userId, HttpMethod.GET, photo.getId(), "thumbnail" + key);
+            String originalUrl = s3Service.generateUrl(entity.userId, HttpMethod.GET, photo.getId(), "original");
+            String thumbnailUrl = s3Service.generateUrl(entity.userId, HttpMethod.GET, photo.getId(), "thumbnail");
 
             photoResponses.add(new PhotoResponse(
                     photo.getId(),
