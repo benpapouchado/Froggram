@@ -74,9 +74,10 @@ export default function Profile() {
                         <View style={{ flex: 1 }}>
                             {profile_pic.length > 0 ?
                                 <Image
-                                    source={{ uri: profile_pic[0].originalUrl }}
-                                    style={{ width: size, height: size }} 
+                                    source={{ uri: profile_pic[0].thumbnailUrl }}
+                                    style={{ width: size, height: size, borderRadius: size / 2 }} 
                                     resizeMode="cover"
+                                    
                                 /> :
                                 <Image source={require('../../../../assets/images/profile-pic/profile_pic.png')}
                                     style={{ width: size, height: size }} />}
