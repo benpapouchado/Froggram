@@ -23,16 +23,26 @@ type FollowConnections = {
     followers: string[];
 };
 
+type LikeRequest = {
+    photoId: string;
+    likedBy: string;
+}
+
 const windowWidth = Dimensions.get('window').width;
 
 export default function Profile() {
     const { user } = useAuth();
+    // const user = {
+    //     username: "penicillin",
+    //     userId: "0207df2c-4ec3-4fb8-bc9f-c39fd8ca527a"
+    // }
     const [posts, setPosts] = useState<PhotoResponse[]>([]);
     const [followConnections, setFollowConnections] = useState<FollowConnections>({
         following: [],
         followers: []
     });
     const [thumbnailView, setThumbnailView] = useState<boolean>(true);
+    const [likePhoto, setLikePhoto] = useState<LikeRequest[]>([]);
 
     useEffect(() => {
         if (user) {
@@ -57,6 +67,28 @@ export default function Profile() {
     const profile_pic = posts.filter((post) => (post.isProfilePicture === true));
     const photos = posts.filter((post) => (post.isProfilePicture === false));
 
+    const photoLiked = (photoId: string, userId: string | undefined) => {
+        return userId !== undefined && likePhoto.some(
+            like => like.photoId === photoId && like.likedBy === userId
+        );
+    }
+
+    const hitLikeButton = (photoId: string, userId: string) => {
+        setLikePhoto((liked) => {
+            const alreadyLiked = liked.some(
+                (like) => like.photoId === photoId && like.likedBy === userId
+            );
+
+            if (alreadyLiked) {
+                return liked.filter(
+                    (like) => !(like.photoId === photoId && like.likedBy === userId)
+                );
+            }
+
+            return [...liked, { photoId, likedBy: userId }];
+        });
+    };
+
     return (
         <SafeAreaView style={styles.container}>
 
@@ -74,10 +106,10 @@ export default function Profile() {
                         <View style={{ flex: 1 }}>
                             {profile_pic.length > 0 ?
                                 <Image
-                                    source={{ uri: profile_pic[0].thumbnailUrl }}
-                                    style={{ width: size, height: size, borderRadius: size / 2 }} 
+                                    source={{ uri: profile_pic[0].originalUrl }}
+                                    style={{ width: size, height: size, borderRadius: size / 2, }}
                                     resizeMode="cover"
-                                    
+
                                 /> :
                                 <Image source={require('../../../../assets/images/profile-pic/profile_pic.png')}
                                     style={{ width: size, height: size }} />}
@@ -101,7 +133,7 @@ export default function Profile() {
 
                     </View>
 
-                    <View style={{ flex: 1 }}>
+                    <View style={{ flex: 1, backgroundColor: '#f1e7f5f4', }}>
                         <Text style={styles.bio}>{user?.bio}</Text>
                     </View>
 
@@ -128,8 +160,32 @@ export default function Profile() {
                                 style={styles.image}
                                 resizeMode="cover"
                             />
+                            <View style={{ flexDirection: 'row', marginLeft: 20 }}>
 
-                            <Text style={styles.caption}>{post.caption}</Text>
+                                <View style={{ marginRight: 20 }}>
+                                    <Pressable onPress={() => {
+                                        if (!user) return;
+                                        hitLikeButton(post.photoId, user.userId);
+                                    }} >
+
+                                        {photoLiked(post.photoId, user?.userId) ?
+                                            <FontAwesome size={28} name="heart" color={'red'} /> :
+                                            <FontAwesome size={28} name="heart-o" color={'black'} />
+                                        }
+
+                                    </Pressable>
+                                </View>
+
+                                <View >
+                                    <Pressable onPress={() => setThumbnailView(!thumbnailView)}>
+                                        <FontAwesome size={28} name="comment-o" color={'black'} />
+                                    </Pressable>
+                                </View>
+
+                            </View>
+
+                            <Text style={image_styles.username}>{user?.username}</Text>
+                            <Text style={image_styles.caption}>{post.caption}</Text>
                         </View>
                     ))}
                 </ScrollView>
@@ -168,7 +224,7 @@ const styles = StyleSheet.create({
     backButton: {
         flexDirection: 'row',
         alignItems: 'center',
-        marginBottom: 10,
+        marginLeft: 20
     },
     backButtonText: {
         textAlign: 'left',
@@ -185,13 +241,13 @@ const styles = StyleSheet.create({
     },
     bio: {
         textAlign: 'left',
-        marginVertical: 10,
-        marginLeft: 10,
-        fontSize: 16,
+        marginTop: 10,
+        marginLeft: 20,
+        fontSize: 17,
     },
     caption: {
         textAlign: 'left',
-        marginVertical: 10,
+        marginVertical: 5,
         marginLeft: 10,
         fontSize: 16,
     },
@@ -199,12 +255,33 @@ const styles = StyleSheet.create({
 
 const grid_styles = StyleSheet.create({
     row: {
-        justifyContent: 'space-around',
         marginBottom: 20,
+        alignContent: 'flex-start',
+        justifyContent: 'flex-start',
     },
     image: {
         width: windowWidth / 3 - 2,
         height: windowWidth / 3 - 2,
-        marginBottom: 10,
+        marginBottom: 5,
     },
+});
+
+const image_styles = StyleSheet.create({
+    username: {
+        marginLeft: 15,
+        alignContent: 'flex-start',
+        justifyContent: 'flex-start',
+        fontWeight: 'bold',
+        fontSize: 20,
+        marginVertical: 5,
+    },
+    caption: {
+        marginLeft: 15,
+        textAlign: 'left',
+        marginVertical: 10,
+        fontSize: 16,
+    },
+    like_button: {
+
+    }
 });
