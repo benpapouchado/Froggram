@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { generatePreSignedUrlToRetrievePhoto } from "../post/photos";
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 import { fetchFollowConnections } from "../follow_connections/follow";
+import { sendLike } from '../interactions/send-like';
 
 type PhotoResponse = {
     photoId: string;
@@ -43,6 +44,7 @@ export default function Profile() {
     });
     const [thumbnailView, setThumbnailView] = useState<boolean>(true);
     const [likePhoto, setLikePhoto] = useState<LikeRequest[]>([]);
+    const [error, setError] = useState("");
 
     useEffect(() => {
         if (user) {
@@ -66,6 +68,14 @@ export default function Profile() {
 
     const profile_pic = posts.filter((post) => (post.isProfilePicture === true));
     const photos = posts.filter((post) => (post.isProfilePicture === false));
+
+    const handleSendLike = async (userId: string, postId: string) => {
+        try {
+            await sendLike(userId, postId);
+        } catch (err: any) {
+            setError(err.message || "Like failed");
+        }
+    };
 
     const photoLiked = (photoId: string, userId: string | undefined) => {
         return userId !== undefined && likePhoto.some(
@@ -166,6 +176,7 @@ export default function Profile() {
                                     <Pressable onPress={() => {
                                         if (!user) return;
                                         hitLikeButton(post.photoId, user.userId);
+                                        handleSendLike(user?.userId, post.photoId);
                                     }} >
 
                                         {photoLiked(post.photoId, user?.userId) ?

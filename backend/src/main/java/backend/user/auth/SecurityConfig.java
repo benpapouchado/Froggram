@@ -33,7 +33,8 @@ public class SecurityConfig {
                     "/token/refresh",
                     "/photo/generate-pre-signed-url-to-upload",
                     "/photo/save-post-to-database",
-                    "/photo/generate-pre-signed-url-to-retrieve-photo"
+                    "/photo/generate-pre-signed-url-to-retrieve-photo",
+                    "/post-likes/send-like"
                 ).permitAll()
 
                 .requestMatchers(

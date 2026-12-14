@@ -2,13 +2,8 @@ package backend.follow;
 
 import backend.user.User;
 import java.util.*;
-import java.time.LocalDateTime;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import com.amazonaws.HttpMethod;
-
-import backend.S3.S3Service;
 import jakarta.validation.constraints.NotBlank;
 
 @RestController

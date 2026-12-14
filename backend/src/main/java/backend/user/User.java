@@ -22,12 +22,6 @@ public class User {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID userId;
 
-    // @ManyToMany(cascade = { CascadeType.ALL })
-    // @JoinTable(
-    // name = "track",
-    // joinColumns = { @JoinColumn(name = "recording_id") },
-    // inverseJoinColumns = { @JoinColumn(name = "release_id") })
-
     @Column(name = "username", length = 20, nullable = false, unique = true)
     private String username;
 
