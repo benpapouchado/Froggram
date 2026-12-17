@@ -329,6 +329,3 @@ const image_styles = StyleSheet.create({
 
     }
 });
-
-curl -i -X DELETE \
-  http://localhost:8080/post-likes/remove-like/be21480c-5ce3-4531-89c6-bfaf19c55950
