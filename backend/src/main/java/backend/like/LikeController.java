@@ -60,23 +60,16 @@ public class LikeController {
     @DeleteMapping("/remove-like/{likeId}")
     public ResponseEntity<Void> unlikePost(@PathVariable UUID likeId) {
 
-        System.out.println("Attempting to delete like: " + likeId);
-
         if (!likeRepository.existsById(likeId)) {
             System.out.println("Like not found!");
             return ResponseEntity.notFound().build();
         }
 
-        // likeRepository.deleteById(likeId);
         int deleted = likeRepository.deleteByLikeId(likeId);
-
-        System.out.println("Rows deleted: " + deleted);
 
         if (deleted == 0) {
             return ResponseEntity.notFound().build();
         }
-
-        System.out.println("Like deleted!");
 
         return ResponseEntity.noContent().build();
     }
