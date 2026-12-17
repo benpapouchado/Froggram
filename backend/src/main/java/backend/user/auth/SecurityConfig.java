@@ -12,45 +12,46 @@ import org.springframework.security.web.SecurityFilterChain;
 @Configuration
 public class SecurityConfig {
 
-        @Bean
+    @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
-
 
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http) throws Exception {
 
         http
-            .csrf(csrf -> csrf.disable())
+                .csrf(csrf -> csrf.disable())
 
-            .authorizeHttpRequests(auth -> auth
-                .requestMatchers(
-                    HttpMethod.POST,
-                    "/api/user/login",
-                    "/api/user/create",
-                    "/token/refresh",
-                    "/photo/generate-pre-signed-url-to-upload",
-                    "/photo/save-post-to-database",
-                    "/photo/generate-pre-signed-url-to-retrieve-photo",
-                    "/post-likes/send-like"
-                ).permitAll()
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/user/login",
+                                "/api/user/create",
+                                "/token/refresh",
+                                "/photo/generate-pre-signed-url-to-upload",
+                                "/photo/save-post-to-database",
+                                "/photo/generate-pre-signed-url-to-retrieve-photo",
+                                "/post-likes/send-like")
+                        .permitAll()
 
-                .requestMatchers(
-                    HttpMethod.GET,
-                    "/api/user/hello",
-                    "/follow/connections/{userId}"
-                ).permitAll()
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/user/hello",
+                                "/follow/connections/{userId}")
+                        .permitAll()
 
-                .anyRequest().authenticated()
-            )
+                        .requestMatchers(
+                                HttpMethod.DELETE,
+                                "/post-likes/remove-like/{likeId}")
+                        .permitAll()
 
-            .sessionManagement(session -> session
-                .sessionCreationPolicy(
-                    SessionCreationPolicy.STATELESS
-                )
-            );
+                        .anyRequest().authenticated())
+
+                .sessionManagement(session -> session
+                        .sessionCreationPolicy(
+                                SessionCreationPolicy.STATELESS));
 
         return http.build();
     }

@@ -20,7 +20,8 @@ public class LikeController {
     private final UserRepository userRepository;
     private final PhotoRepository photoRepository;
 
-    public LikeController(LikeRepository likeRepository, UserRepository userRepository, PhotoRepository photoRepository) {
+    public LikeController(LikeRepository likeRepository, UserRepository userRepository,
+            PhotoRepository photoRepository) {
         this.likeRepository = likeRepository;
         this.userRepository = userRepository;
         this.photoRepository = photoRepository;
@@ -38,14 +39,17 @@ public class LikeController {
             @NotBlank LocalDateTime likedAt) {
     };
 
+    public record RemoveLikePostRequest(
+            @NotNull UUID likeId) {
+    };
+
     @PostMapping("/send-like")
     public ResponseEntity<Like> likePost(@RequestBody LikePostRequest entity) {
 
         User likedBy = userRepository.findByUserId(entity.likedBy()).orElseThrow(
-            () -> new RuntimeException("User not found"));
+                () -> new RuntimeException("User not found"));
         Photo post = photoRepository.findById(entity.postId()).orElseThrow(
-            () -> new RuntimeException("Post not found")
-        );
+                () -> new RuntimeException("Post not found"));
 
         Like like = new Like(likedBy, post);
         Like response = likeRepository.save(like);
@@ -53,19 +57,28 @@ public class LikeController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    @DeleteMapping("/unlike-post")
-    public ResponseEntity<Like> unlikePost(@RequestBody LikePostRequest entity) {
+    @DeleteMapping("/remove-like/{likeId}")
+    public ResponseEntity<Void> unlikePost(@PathVariable UUID likeId) {
 
-        User likedBy = userRepository.findByUserId(entity.likedBy()).orElseThrow(
-            () -> new RuntimeException("User not found"));
-        Photo post = photoRepository.findById(entity.postId()).orElseThrow(
-            () -> new RuntimeException("Post not found")
-        );
+        System.out.println("Attempting to delete like: " + likeId);
 
-        Like like = new Like(likedBy, post);
-        Like response = likeRepository.save(like);
+        if (!likeRepository.existsById(likeId)) {
+            System.out.println("Like not found!");
+            return ResponseEntity.notFound().build();
+        }
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        // likeRepository.deleteById(likeId);
+        int deleted = likeRepository.deleteByLikeId(likeId);
+
+        System.out.println("Rows deleted: " + deleted);
+
+        if (deleted == 0) {
+            return ResponseEntity.notFound().build();
+        }
+
+        System.out.println("Like deleted!");
+
+        return ResponseEntity.noContent().build();
     }
 
 }

@@ -1,5 +1,6 @@
 package backend.photo;
 
+import backend.like.*;
 import java.util.*;
 import java.time.LocalDateTime;
 import org.springframework.http.ResponseEntity;
@@ -16,10 +17,12 @@ public class PhotoController {
 
     private final S3Service s3Service;
     private final PhotoRepository photoRepository;
+    private final LikeService likeService;
 
-    public PhotoController(S3Service s3Service, PhotoRepository photoRepository) {
+    public PhotoController(S3Service s3Service, PhotoRepository photoRepository, LikeService likeService) {
         this.s3Service = s3Service;
         this.photoRepository = photoRepository;
+        this.likeService = likeService;
     }
 
     public record UserIdToS3Url(
@@ -52,11 +55,13 @@ public class PhotoController {
             @NotBlank String originalUrl,
             @NotBlank String thumbnailUrl,
             @NotBlank String caption,
-            @NotBlank int likeCount,
+            @NotBlank List<Like> likes,
             @NotBlank UUID postedBy,
             @NotBlank LocalDateTime postedAt,
             @NotBlank boolean isProfilePicture) {
     }
+
+
 
     @PostMapping("/generate-pre-signed-url-to-upload")
     public ResponseEntity<S3PreSignedUrlResponse> generatePreSignedUrl(@RequestBody UserIdToS3Url entity) {
@@ -75,7 +80,6 @@ public class PhotoController {
         Photo photo = new Photo(
                 UUID.fromString(entity.id),
                 entity.caption,
-                0,
                 UUID.fromString(entity.postedBy),
                 LocalDateTime.now(),
                 entity.isProfilePicture);
@@ -90,18 +94,17 @@ public class PhotoController {
         List<Photo> latestPhotos = photoRepository.findAllByPostedByOrderByPostedAtDesc(entity.userId);
         List<PhotoResponse> photoResponses = new ArrayList<>();
 
-        String key = entity.isProfilePicture ? "/profile-picture" : "";
-
         for (Photo photo : latestPhotos) {
             String originalUrl = s3Service.generateUrl(entity.userId, HttpMethod.GET, photo.getId(), "original");
             String thumbnailUrl = s3Service.generateUrl(entity.userId, HttpMethod.GET, photo.getId(), "thumbnail");
+            List<Like> likes = likeService.listOfLikes(photo);
 
             photoResponses.add(new PhotoResponse(
                     photo.getId(),
                     originalUrl,
                     thumbnailUrl,
                     photo.getCaption(),
-                    photo.getLikeCount(),
+                    likes,
                     photo.getPostedBy(),
                     photo.getPostedAt(),
                     photo.getIsProfilePicture()));

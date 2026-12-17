@@ -6,14 +6,21 @@ import { useEffect, useState } from "react";
 import { generatePreSignedUrlToRetrievePhoto } from "../post/photos";
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 import { fetchFollowConnections } from "../follow_connections/follow";
-import { sendLike } from '../interactions/send-like';
+import { sendLike, removeLike } from '../interactions/send-like';
+
+type Likes = {
+    postId: any;
+    likedBy: any;
+    likedAt: Date;
+    likeId: string | undefined;
+}
 
 type PhotoResponse = {
     photoId: string;
     originalUrl: string;
     thumbnailUrl: string;
     caption: string;
-    likeCount: number;
+    likes: Likes[];
     postedBy: string;
     postedAt: string;
     isProfilePicture: boolean;
@@ -43,7 +50,6 @@ export default function Profile() {
         followers: []
     });
     const [thumbnailView, setThumbnailView] = useState<boolean>(true);
-    const [likePhoto, setLikePhoto] = useState<LikeRequest[]>([]);
     const [error, setError] = useState("");
 
     useEffect(() => {
@@ -71,32 +77,59 @@ export default function Profile() {
 
     const handleSendLike = async (userId: string, postId: string) => {
         try {
-            await sendLike(userId, postId);
+            return await sendLike(userId, postId);
         } catch (err: any) {
             setError(err.message || "Like failed");
         }
     };
 
-    const photoLiked = (photoId: string, userId: string | undefined) => {
-        return userId !== undefined && likePhoto.some(
-            like => like.photoId === photoId && like.likedBy === userId
-        );
+    const handleRemoveLike = async (userId: string, postId: string) => {
+        const post = posts.find(p => p.photoId === postId);
+        const like = post?.likes?.find(l => l.likedBy.userId === userId);
+
+        if (!like?.likeId) {
+            setError("Like not found");
+            return;
+        }
+
+        try {
+            await removeLike(like.likeId);
+        } catch (err: any) {
+            setError(err.message || "Like failed");
+        }
+    };
+
+    const post = (photoId: string) => {
+        return posts.filter(post => post.photoId === photoId);
     }
 
-    const hitLikeButton = (photoId: string, userId: string) => {
-        setLikePhoto((liked) => {
-            const alreadyLiked = liked.some(
-                (like) => like.photoId === photoId && like.likedBy === userId
-            );
+    const photoLiked = (photoId: string, userId: string | undefined) => {
+        return userId !== undefined && post(photoId).some(l => l.likes.some(
+            like => like.likedBy?.userId === userId || like.likedBy === userId
+        ));
+    }
 
-            if (alreadyLiked) {
-                return liked.filter(
-                    (like) => !(like.photoId === photoId && like.likedBy === userId)
-                );
-            }
+    const hitLikeButton = async (photoId: string, userId: string) => {
+        const alreadyLiked = photoLiked(photoId, userId);
 
-            return [...liked, { photoId, likedBy: userId }];
-        });
+        if (alreadyLiked) {
+            await handleRemoveLike(userId, photoId);
+            setPosts((currentPosts) => currentPosts.map((item) =>
+                item.photoId === photoId
+                    ? { ...item, likes: item.likes.filter((like) => like.likedBy?.userId !== userId) }
+                    : item
+            ));
+            return;
+        }
+
+        const newLike: Likes | undefined = await handleSendLike(userId, photoId);
+        if (!newLike) return;
+
+        setPosts((currentPosts) => currentPosts.map((item) =>
+            item.photoId === photoId
+                ? { ...item, likes: [...item.likes, newLike] }
+                : item
+        ));
     };
 
     return (
@@ -172,19 +205,19 @@ export default function Profile() {
                             />
                             <View style={{ flexDirection: 'row', marginLeft: 20 }}>
 
-                                <View style={{ marginRight: 20 }}>
+                                <View style={{ marginRight: 20, flexDirection: 'row' }}>
                                     <Pressable onPress={() => {
                                         if (!user) return;
                                         hitLikeButton(post.photoId, user.userId);
-                                        handleSendLike(user?.userId, post.photoId);
                                     }} >
 
                                         {photoLiked(post.photoId, user?.userId) ?
-                                            <FontAwesome size={28} name="heart" color={'red'} /> :
-                                            <FontAwesome size={28} name="heart-o" color={'black'} />
+                                            <FontAwesome style={{ flex: 1 }} size={28} name="heart" color={'red'} /> :
+                                            <FontAwesome style={{ flex: 1 }} size={28} name="heart-o" color={'black'} />
                                         }
 
                                     </Pressable>
+                                    <Text style={{ flex: 1, padding: 10, fontWeight: 'bold', fontSize: 20 }}>{post.likes.length}</Text>
                                 </View>
 
                                 <View >
@@ -296,3 +329,6 @@ const image_styles = StyleSheet.create({
 
     }
 });
+
+curl -i -X DELETE \
+  http://localhost:8080/post-likes/remove-like/be21480c-5ce3-4531-89c6-bfaf19c55950

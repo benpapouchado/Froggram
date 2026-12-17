@@ -42,6 +42,8 @@ public class Like {
         this.likedAt = LocalDateTime.now();
     }
 
+    public Like(){}
+
     public UUID getLikeId() {
         return likeId;
     }

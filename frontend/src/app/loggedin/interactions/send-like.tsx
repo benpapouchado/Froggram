@@ -21,3 +21,17 @@ export async function sendLike(userId: string, photoId: string) {
 
     return data;
 }
+
+export async function removeLike(likeId: string) {
+
+    const response = await fetch(`${API_URL}/post-likes/remove-like/${likeId}`, {
+        method: "DELETE",
+    });
+
+    if (!response.ok) {
+        throw new Error("remove like failed");
+    }
+
+    return true;
+    
+}
