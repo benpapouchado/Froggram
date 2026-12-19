@@ -4,6 +4,8 @@
 
 Serving as an instagram clone. A Mobile app for posting/ viewing photos and videos, following friends accounts where you can view their posts as well as interact with comment and like
 
+Currently a work in progress. (December 2026)
+
 ## Table of Contents
 1. [Tech Stack](#tech-stack)
 2. [Prerequisites](#prerequisites)
