@@ -1,6 +1,7 @@
 package backend.photo;
 
 import backend.like.*;
+import backend.comment.*;
 import java.util.*;
 import java.time.LocalDateTime;
 import org.springframework.http.ResponseEntity;
@@ -18,11 +19,14 @@ public class PhotoController {
         private final S3Service s3Service;
         private final PhotoRepository photoRepository;
         private final LikeService likeService;
+        private final CommentService commentService;
 
-        public PhotoController(S3Service s3Service, PhotoRepository photoRepository, LikeService likeService) {
+        public PhotoController(S3Service s3Service, PhotoRepository photoRepository,
+                LikeService likeService, CommentService commentService) {
                 this.s3Service = s3Service;
                 this.photoRepository = photoRepository;
                 this.likeService = likeService;
+                this.commentService = commentService;
         }
 
         public record UserIdToS3Url(
@@ -56,6 +60,7 @@ public class PhotoController {
                         @NotBlank String thumbnailUrl,
                         @NotBlank String caption,
                         @NotBlank List<Like> likes,
+                        @NotBlank List<Comment> comments,
                         @NotBlank UUID postedBy,
                         @NotBlank LocalDateTime postedAt,
                         @NotBlank boolean isProfilePicture) {
@@ -97,6 +102,7 @@ public class PhotoController {
                         String thumbnailUrl = s3Service.generateUrl(entity.userId, HttpMethod.GET, photo.getId(),
                                         "thumbnail");
                         List<Like> likes = likeService.listOfLikes(photo);
+                        List<Comment> comments = commentService.listOfComments(photo);
 
                         photoResponses.add(new PhotoResponse(
                                         photo.getId(),
@@ -104,6 +110,7 @@ public class PhotoController {
                                         thumbnailUrl,
                                         photo.getCaption(),
                                         likes,
+                                        comments,
                                         photo.getPostedBy(),
                                         photo.getPostedAt(),
                                         photo.getIsProfilePicture()));

@@ -33,13 +33,15 @@ public class SecurityConfig {
                                 "/photo/generate-pre-signed-url-to-upload",
                                 "/photo/save-post-to-database",
                                 "/photo/generate-pre-signed-url-to-retrieve-photo",
-                                "/post-likes/send-like")
+                                "/post-likes/send-like",
+                                "/post-comments/send-comment")
                         .permitAll()
 
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/user/hello",
-                                "/follow/connections/{userId}")
+                                "/follow/connections/{userId}",
+                                "/post-comments/comments")
                         .permitAll()
 
                         .requestMatchers(

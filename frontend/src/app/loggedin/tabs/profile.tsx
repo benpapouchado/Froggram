@@ -1,12 +1,12 @@
-
 import { SafeAreaView } from "react-native-safe-area-context";
-import { View, Text, StyleSheet, Image, ScrollView, FlatList, Dimensions, Pressable } from "react-native";
+import { View, Text, StyleSheet, Image, ScrollView, FlatList, Dimensions, Pressable, TextInput, KeyboardAvoidingView } from "react-native";
 import { useAuth } from "../../../context/AuthContext";
 import { useEffect, useState } from "react";
 import { generatePreSignedUrlToRetrievePhoto } from "../post/photos";
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 import { fetchFollowConnections } from "../follow_connections/follow";
 import { sendLike, removeLike } from '../interactions/send-like';
+import { postComment } from '../interactions/post-comment';
 
 type Likes = {
     postId: any;
@@ -15,12 +15,21 @@ type Likes = {
     likeId: string | undefined;
 }
 
+type Comments = {
+    postId: any;
+    commentedBy: any;
+    commentedAt: Date;
+    content: string | undefined;
+    commentId: string | undefined;
+}
+
 type PhotoResponse = {
     photoId: string;
     originalUrl: string;
     thumbnailUrl: string;
     caption: string;
     likes: Likes[];
+    comments: Comments[];
     postedBy: string;
     postedAt: string;
     isProfilePicture: boolean;
@@ -30,11 +39,6 @@ type FollowConnections = {
     following: string[];
     followers: string[];
 };
-
-type LikeRequest = {
-    photoId: string;
-    likedBy: string;
-}
 
 const windowWidth = Dimensions.get('window').width;
 
@@ -51,6 +55,8 @@ export default function Profile() {
     });
     const [thumbnailView, setThumbnailView] = useState<boolean>(true);
     const [error, setError] = useState("");
+
+    const [comment, setComment] = useState("");
 
     useEffect(() => {
         if (user) {
@@ -96,6 +102,14 @@ export default function Profile() {
             await removeLike(like.likeId);
         } catch (err: any) {
             setError(err.message || "Like failed");
+        }
+    };
+
+    const handleSendComment = async (userId: string, postId: string, content: string) => {
+        try {
+            return await postComment(userId, postId, content);
+        } catch (err: any) {
+            setError(err.message || "Comment failed");
         }
     };
 
@@ -198,6 +212,7 @@ export default function Profile() {
                 >
                     {photos.map((post) => (
                         <View key={post.photoId}>
+                            <Text style={image_styles.username}>{user?.username}</Text>
                             <Image
                                 source={{ uri: post.originalUrl }}
                                 style={styles.image}
@@ -205,7 +220,7 @@ export default function Profile() {
                             />
                             <View style={{ flexDirection: 'row', marginLeft: 20 }}>
 
-                                <View style={{ marginRight: 20, flexDirection: 'row' }}>
+                                <View style={{ flexDirection: 'row' }}>
                                     <Pressable onPress={() => {
                                         if (!user) return;
                                         hitLikeButton(post.photoId, user.userId);
@@ -217,19 +232,54 @@ export default function Profile() {
                                         }
 
                                     </Pressable>
-                                    <Text style={{ flex: 1, padding: 10, fontWeight: 'bold', fontSize: 20 }}>{post.likes.length}</Text>
+                                    <Text style={image_styles.interaction_count}>{post.likes.length}</Text>
                                 </View>
 
-                                <View >
+                                <View style={{ flexDirection: 'row' }}>
                                     <Pressable onPress={() => setThumbnailView(!thumbnailView)}>
                                         <FontAwesome size={28} name="comment-o" color={'black'} />
                                     </Pressable>
+                                    <Text style={image_styles.interaction_count}>{post.comments.length}</Text>
                                 </View>
 
                             </View>
 
                             <Text style={image_styles.username}>{user?.username}</Text>
                             <Text style={image_styles.caption}>{post.caption}</Text>
+
+                            {post.comments.map((comment) =>
+                                <View key={comment.commentId} style={{ flexDirection: 'row', marginTop: 5 }}>
+                                        <Text style={image_styles.comment_username}>{comment.commentedBy.username}</Text>
+                                        <Text style={image_styles.comment}>{comment.content}</Text>
+                                </View>)}
+
+                            <View style={{ flexDirection: 'row' }}>
+
+                                <KeyboardAvoidingView behavior="padding" style={{ flex: 10 }} >
+                                    <TextInput
+                                        style={styles.input}
+                                        placeholder="Add Comment"
+                                        placeholderTextColor="#A0A0A0"
+                                        value={comment}
+                                        onChangeText={setComment}
+                                        autoCapitalize="none"
+                                        autoCorrect={false} />
+                                </KeyboardAvoidingView>
+
+
+
+                                <View >
+                                    <Pressable onPress={() => {
+                                        if (!user) return;
+                                        handleSendComment(user.userId, post.photoId, comment);
+                                        setComment("");
+                                    }}>
+                                        <Text style={image_styles.comment_button}>Add</Text>
+                                    </Pressable>
+                                </View>
+
+                            </View>
+
                         </View>
                     ))}
                 </ScrollView>
@@ -238,8 +288,6 @@ export default function Profile() {
         </SafeAreaView>
     );
 }
-
-
 
 const styles = StyleSheet.create({
     container: {
@@ -268,7 +316,8 @@ const styles = StyleSheet.create({
     backButton: {
         flexDirection: 'row',
         alignItems: 'center',
-        marginLeft: 20
+        marginLeft: 20,
+        marginBottom: 20
     },
     backButtonText: {
         textAlign: 'left',
@@ -295,6 +344,15 @@ const styles = StyleSheet.create({
         marginLeft: 10,
         fontSize: 16,
     },
+    input: {
+        borderWidth: 1,
+        borderColor: "#ccc",
+        borderRadius: 10,
+        padding: 15,
+        margin: 18,
+        fontSize: 16,
+        color: "#000000",
+    },
 });
 
 const grid_styles = StyleSheet.create({
@@ -317,7 +375,8 @@ const image_styles = StyleSheet.create({
         justifyContent: 'flex-start',
         fontWeight: 'bold',
         fontSize: 20,
-        marginVertical: 5,
+        marginBottom: 5,
+        marginTop: 15
     },
     caption: {
         marginLeft: 15,
@@ -325,7 +384,46 @@ const image_styles = StyleSheet.create({
         marginVertical: 10,
         fontSize: 16,
     },
-    like_button: {
-
+    interaction_count: {
+        flex: 5,
+        paddingLeft: 5,
+        paddingRight: 20,
+        fontWeight: 'bold',
+        fontSize: 20,
+        marginRight: 15,
+        marginLeft: 5,
+        justifyContent: 'center',
+        alignContent: 'center',
+        alignItems: 'center',
+    },
+    comment_button: {
+        alignContent: 'center',
+        justifyContent: 'center',
+        flex: 1,
+        borderRadius: 10,
+        backgroundColor: "#c6310f",
+        overflow: "hidden",
+        borderWidth: 1,
+        padding: 15,
+        alignItems: "center",
+        marginRight: 18,
+        marginVertical: 20,
+    },
+    comment: {
+        flex: 1,
+        color: 'black',
+        marginLeft: 15,
+        alignContent: 'flex-start',
+        justifyContent: 'flex-start',
+        fontSize: 18,
+    },    
+    comment_username : {
+        flex: 1,
+        color: 'black',
+        marginLeft: 15,
+        alignContent: 'flex-start',
+        justifyContent: 'flex-start',
+        fontWeight: 'bold',
+        fontSize: 18,
     }
 });
