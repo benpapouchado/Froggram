@@ -76,8 +76,6 @@ export default function Profile() {
         }
     }, [user]);
 
-    const size = 150;
-
     const profile_pic = posts.filter((post) => (post.isProfilePicture === true));
     const photos = posts.filter((post) => (post.isProfilePicture === false));
 
@@ -146,6 +144,21 @@ export default function Profile() {
         ));
     };
 
+    const profile = (size: number, url: string) => (
+        <View >
+            {profile_pic.length > 0 ?
+                <Image
+                    source={{ uri: url }}
+                    style={{ width: size, height: size, borderRadius: size / 2, }}
+                    resizeMode="cover"
+
+                /> :
+                <Image source={require('../../../../assets/images/profile-pic/profile_pic.png')}
+                    style={{ width: size, height: size }} />}
+
+        </View>
+    );
+
     return (
         <SafeAreaView style={styles.container}>
 
@@ -160,19 +173,9 @@ export default function Profile() {
                     <Text style={styles.username}>{user?.username}</Text>
                     <View style={styles.bar}>
 
-                        <View style={{ flex: 1 }}>
-                            {profile_pic.length > 0 ?
-                                <Image
-                                    source={{ uri: profile_pic[0].originalUrl }}
-                                    style={{ width: size, height: size, borderRadius: size / 2, }}
-                                    resizeMode="cover"
-
-                                /> :
-                                <Image source={require('../../../../assets/images/profile-pic/profile_pic.png')}
-                                    style={{ width: size, height: size }} />}
-
+                        <View >
+                            {profile(150, profile_pic[0].originalUrl)}
                         </View>
-
                         <View style={{ flex: 1 }}>
                             <Text>{photos.length}</Text>
                             <Text>Posts</Text>
@@ -212,7 +215,13 @@ export default function Profile() {
                 >
                     {photos.map((post) => (
                         <View key={post.photoId}>
-                            <Text style={image_styles.username}>{user?.username}</Text>
+                            <View style={{
+                                flexDirection: 'row',
+                                alignItems: 'center'
+                            }}>
+                                <View style={{ marginLeft: 15 }}>{profile(40, profile_pic[0].thumbnailUrl)}</View>
+                                <Text style={image_styles.username}>{user?.username}</Text>
+                            </View>
                             <Image
                                 source={{ uri: post.originalUrl }}
                                 style={styles.image}
@@ -249,9 +258,17 @@ export default function Profile() {
 
                             {post.comments.map((comment) =>
                                 <View key={comment.commentId} style={{ flexDirection: 'row', marginTop: 5 }}>
-                                        <Text style={image_styles.comment_username}>{comment.commentedBy.username}</Text>
-                                        <Text style={image_styles.comment}>{comment.content}</Text>
+                                    <Text style={image_styles.comment_username}>{comment.commentedBy.username}</Text>
+                                    <Text style={image_styles.comment}>{comment.content}</Text>
                                 </View>)}
+
+                            <View style={{marginLeft: 15, marginTop: 20}}>
+                                <Text>{new Date(post.postedAt).toLocaleString("en-GB", {
+                                    day: "2-digit",
+                                    month: "long",
+                                    year: "numeric",
+                                }).replace(",", "")}</Text>
+                            </View>
 
                             <View style={{ flexDirection: 'row' }}>
 
@@ -386,11 +403,11 @@ const image_styles = StyleSheet.create({
     },
     interaction_count: {
         flex: 5,
-        paddingLeft: 5,
+        paddingLeft: 1,
         paddingRight: 20,
         fontWeight: 'bold',
         fontSize: 20,
-        marginRight: 15,
+        marginRight: 5,
         marginLeft: 5,
         justifyContent: 'center',
         alignContent: 'center',
@@ -412,12 +429,12 @@ const image_styles = StyleSheet.create({
     comment: {
         flex: 1,
         color: 'black',
-        marginLeft: 15,
+        marginHorizontal: 5,
         alignContent: 'flex-start',
         justifyContent: 'flex-start',
-        fontSize: 18,
-    },    
-    comment_username : {
+        fontSize: 15,
+    },
+    comment_username: {
         flex: 1,
         color: 'black',
         marginLeft: 15,
