@@ -40,8 +40,7 @@ public class SecurityConfig {
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/user/hello",
-                                "/follow/connections/{userId}",
-                                "/post-comments/comments")
+                                "/follow/connections/{userId}")
                         .permitAll()
 
                         .requestMatchers(
