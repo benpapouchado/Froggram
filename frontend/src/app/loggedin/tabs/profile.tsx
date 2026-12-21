@@ -1,6 +1,9 @@
 import { SafeAreaView } from "react-native-safe-area-context";
-import { View, Text, StyleSheet, Image, ScrollView, FlatList, Dimensions, Pressable, TextInput, KeyboardAvoidingView } from "react-native";
-import { useAuth } from "../../../context/AuthContext";
+import {
+    View, Text, StyleSheet, Image, ScrollView, FlatList,
+    Dimensions, Pressable, TextInput, KeyboardAvoidingView
+} from "react-native";
+import { User } from "../../../context/AuthContext";
 import { useEffect, useState } from "react";
 import { generatePreSignedUrlToRetrievePhoto } from "../post/photos";
 import FontAwesome from '@expo/vector-icons/FontAwesome';
@@ -42,8 +45,8 @@ type FollowConnections = {
 
 const windowWidth = Dimensions.get('window').width;
 
-export default function Profile() {
-    const { user } = useAuth();
+export default function Profile(user: User) {
+
     // const user = {
     //     username: "penicillin",
     //     userId: "0207df2c-4ec3-4fb8-bc9f-c39fd8ca527a"
@@ -170,28 +173,43 @@ export default function Profile() {
 
             {thumbnailView ? (
                 <>
-                    <Text style={styles.username}>{user?.username}</Text>
                     <View style={styles.bar}>
 
                         <View >
-                            {profile(150, profile_pic[0].originalUrl)}
-                        </View>
-                        <View style={{ flex: 1 }}>
-                            <Text>{photos.length}</Text>
-                            <Text>Posts</Text>
+                            {profile_pic.length > 0 ?
+                                <Image
+                                    source={{ uri: profile_pic[0].originalUrl }}
+                                    style={{ width: 150, height: 150, borderRadius: 150 / 2, }}
+                                    resizeMode="cover"
+
+                                /> :
+                                <Image source={require('../../../../assets/images/profile-pic/profile_pic.png')}
+                                    style={{ width: 150, height: 150 }} />}
+
                         </View>
 
-                        <View style={{ flex: 1 }}>
-                            <Text>{followConnections?.following.length}</Text>
-                            <Text>Following</Text>
-                        </View>
+                        <View>
+                            <Text style={styles.username}>{user?.username}</Text>
 
-                        <View style={{ flex: 1 }}>
-                            <Text>{followConnections?.followers.length}</Text>
-                            <Text>Followers</Text>
-                        </View>
+                            <View style={{ flexDirection: 'row' }}>
+                                <View style={{ padding: 10 }}>
+                                    <Text>{photos.length}</Text>
+                                    <Text>Posts</Text>
+                                </View>
 
+                                <View style={{ padding: 10 }}>
+                                    <Text>{followConnections?.following.length}</Text>
+                                    <Text>Following</Text>
+                                </View>
+
+                                <View style={{ padding: 10 }}>
+                                    <Text>{followConnections?.followers.length}</Text>
+                                    <Text>Followers</Text>
+                                </View>
+                            </View>
+                        </View>
                     </View>
+
 
                     <View style={{ flex: 1, backgroundColor: '#f1e7f5f4', }}>
                         <Text style={styles.bio}>{user?.bio}</Text>
@@ -229,7 +247,7 @@ export default function Profile() {
                             />
                             <View style={{ flexDirection: 'row', marginLeft: 20 }}>
 
-                                <View style={{ flexDirection: 'row' }}>
+                                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                                     <Pressable onPress={() => {
                                         if (!user) return;
                                         hitLikeButton(post.photoId, user.userId);
@@ -244,7 +262,7 @@ export default function Profile() {
                                     <Text style={image_styles.interaction_count}>{post.likes.length}</Text>
                                 </View>
 
-                                <View style={{ flexDirection: 'row' }}>
+                                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                                     <Pressable onPress={() => setThumbnailView(!thumbnailView)}>
                                         <FontAwesome size={28} name="comment-o" color={'black'} />
                                     </Pressable>
@@ -253,16 +271,23 @@ export default function Profile() {
 
                             </View>
 
-                            <Text style={image_styles.username}>{user?.username}</Text>
-                            <Text style={image_styles.caption}>{post.caption}</Text>
+                            <View style={{flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start'}}>
+                                <Text style={image_styles.username}>{user?.username}</Text>
+                                <Text style={image_styles.caption}>{post.caption}</Text>
+                            </View>
 
                             {post.comments.map((comment) =>
-                                <View key={comment.commentId} style={{ flexDirection: 'row', marginTop: 5 }}>
+                                <View key={comment.commentId} style={{
+                                    flexDirection: 'row',
+                                    marginTop: 5,
+                                    justifyContent: 'flex-start',
+                                    alignItems: 'center'
+                                }}>
                                     <Text style={image_styles.comment_username}>{comment.commentedBy.username}</Text>
                                     <Text style={image_styles.comment}>{comment.content}</Text>
                                 </View>)}
 
-                            <View style={{marginLeft: 15, marginTop: 20}}>
+                            <View style={{ marginLeft: 15, marginTop: 20 }}>
                                 <Text>{new Date(post.postedAt).toLocaleString("en-GB", {
                                     day: "2-digit",
                                     month: "long",
@@ -323,7 +348,8 @@ const styles = StyleSheet.create({
         gap: 10,
         backgroundColor: '#f1e7f5f4',
         padding: 10,
-        alignItems: 'center'
+        alignItems: 'center',
+        justifyContent: 'space-evenly'
     },
     image: {
         width: "100%",
@@ -388,15 +414,12 @@ const grid_styles = StyleSheet.create({
 const image_styles = StyleSheet.create({
     username: {
         marginLeft: 15,
-        alignContent: 'flex-start',
-        justifyContent: 'flex-start',
         fontWeight: 'bold',
-        fontSize: 20,
-        marginBottom: 5,
-        marginTop: 15
+        fontSize: 17,
+        marginVertical: 10,
     },
     caption: {
-        marginLeft: 15,
+        marginLeft: 10,
         textAlign: 'left',
         marginVertical: 10,
         fontSize: 16,
@@ -406,12 +429,9 @@ const image_styles = StyleSheet.create({
         paddingLeft: 1,
         paddingRight: 20,
         fontWeight: 'bold',
-        fontSize: 20,
+        fontSize: 16,
         marginRight: 5,
         marginLeft: 5,
-        justifyContent: 'center',
-        alignContent: 'center',
-        alignItems: 'center',
     },
     comment_button: {
         alignContent: 'center',
@@ -427,7 +447,6 @@ const image_styles = StyleSheet.create({
         marginVertical: 20,
     },
     comment: {
-        flex: 1,
         color: 'black',
         marginHorizontal: 5,
         alignContent: 'flex-start',
@@ -435,12 +454,11 @@ const image_styles = StyleSheet.create({
         fontSize: 15,
     },
     comment_username: {
-        flex: 1,
         color: 'black',
         marginLeft: 15,
         alignContent: 'flex-start',
         justifyContent: 'flex-start',
         fontWeight: 'bold',
-        fontSize: 18,
+        fontSize: 15,
     }
 });
