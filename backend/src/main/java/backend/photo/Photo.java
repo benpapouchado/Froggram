@@ -2,11 +2,8 @@ package backend.photo;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
-
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import backend.user.*;
+import jakarta.persistence.*;
 
 @Entity
 @Table(name = "photo")
@@ -19,8 +16,9 @@ public class Photo {
     @Column(name = "caption", length = 300, nullable = true)
     private String caption;
 
-    @Column(name = "posted_by")
-    private UUID postedBy;
+    @ManyToOne
+    @JoinColumn(name = "posted_by")
+    private User postedBy;
 
     @Column(name = "posted_at")
     private LocalDateTime postedAt;
@@ -30,7 +28,7 @@ public class Photo {
 
     public Photo(){}
 
-    public Photo(UUID photoId, String caption, UUID postedBy,
+    public Photo(UUID photoId, String caption, User postedBy,
         LocalDateTime postedAt, boolean isProfilePicture) {
         this.photoId = photoId;
         this.caption = caption;
@@ -55,11 +53,11 @@ public class Photo {
         this.caption = caption;
     }
 
-    public UUID getPostedBy() {
+    public User getPostedBy() {
         return postedBy;
     }   
 
-    public void setPostedBy(UUID postedBy) {
+    public void setPostedBy(User postedBy) {
         this.postedBy = postedBy;
     }
 

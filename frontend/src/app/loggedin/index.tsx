@@ -4,6 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import Profile from './tabs/profile';
+import Feed from './tabs/feed';
 import Upload from './tabs/upload';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 import { useAuth, User } from "../../context/AuthContext";
@@ -43,9 +44,9 @@ export function FadeIn({ children }: Props) {
 
 function FeedScreen() {
     return (
-        <SafeAreaView style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-            <Text>Feed!</Text>
-        </SafeAreaView>
+        <FadeIn>
+            <Feed/>
+        </FadeIn>
     );
 }
 

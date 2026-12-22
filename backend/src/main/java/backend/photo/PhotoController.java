@@ -1,6 +1,7 @@
 package backend.photo;
 
 import backend.like.*;
+import backend.user.*;
 import backend.comment.*;
 import java.util.*;
 import java.time.LocalDateTime;
@@ -20,13 +21,15 @@ public class PhotoController {
         private final PhotoRepository photoRepository;
         private final LikeService likeService;
         private final CommentService commentService;
+        private final UserRepository userRepository;
 
         public PhotoController(S3Service s3Service, PhotoRepository photoRepository,
-                LikeService likeService, CommentService commentService) {
+                        LikeService likeService, CommentService commentService, UserRepository userRepository) {
                 this.s3Service = s3Service;
                 this.photoRepository = photoRepository;
                 this.likeService = likeService;
                 this.commentService = commentService;
+                this.userRepository = userRepository;
         }
 
         public record UserIdToS3Url(
@@ -66,6 +69,22 @@ public class PhotoController {
                         @NotBlank boolean isProfilePicture) {
         }
 
+        public record FriendsProfile(
+                        @NotBlank UUID userId,
+                        @NotBlank String username,
+                        String profilePicUrl) {
+        }
+
+        public record Feed(
+                        @NotBlank UUID photoId,
+                        @NotBlank String originalUrl,
+                        @NotBlank String caption,
+                        @NotBlank List<Like> likes,
+                        @NotBlank List<Comment> comments,
+                        @NotBlank FriendsProfile postedBy,
+                        @NotBlank LocalDateTime postedAt) {
+        }
+
         @PostMapping("/generate-pre-signed-url-to-upload")
         public ResponseEntity<S3PreSignedUrlResponse> generatePreSignedUrl(@RequestBody UserIdToS3Url entity) {
                 UUID id = UUID.randomUUID();
@@ -78,11 +97,13 @@ public class PhotoController {
 
         @PostMapping("/save-post-to-database")
         public ResponseEntity<Void> uploadToS3(@RequestBody UploadToS3 entity) {
+                User user = userRepository.findByUserId(UUID.fromString(entity.postedBy))
+                                .orElseThrow(() -> new RuntimeException("User not found"));
 
                 Photo photo = new Photo(
                                 UUID.fromString(entity.id),
                                 entity.caption,
-                                UUID.fromString(entity.postedBy),
+                                user,
                                 LocalDateTime.now(),
                                 entity.isProfilePicture);
 
@@ -93,7 +114,7 @@ public class PhotoController {
 
         @PostMapping("/generate-pre-signed-url-to-retrieve-photo")
         public ResponseEntity<List<PhotoResponse>> generatePreSignedUrlToRetrieve(@RequestBody FetchPhotoById entity) {
-                List<Photo> latestPhotos = photoRepository.findAllByPostedByOrderByPostedAtDesc(entity.userId);
+                List<Photo> latestPhotos = photoRepository.findAllByPostedBy_UserIdOrderByPostedAtDesc(entity.userId);
                 List<PhotoResponse> photoResponses = new ArrayList<>();
 
                 for (Photo photo : latestPhotos) {
@@ -111,11 +132,51 @@ public class PhotoController {
                                         photo.getCaption(),
                                         likes,
                                         comments,
-                                        photo.getPostedBy(),
+                                        photo.getPostedBy().getUserId(),
                                         photo.getPostedAt(),
                                         photo.getIsProfilePicture()));
                 }
 
                 return ResponseEntity.ok().body(photoResponses);
         }
+
+        @GetMapping("/feed/{userID}")
+        public ResponseEntity<List<Feed>> userFeed(@PathVariable String userID) {
+                UUID userIdUuid = UUID.fromString(userID);
+                List<Photo> photos = photoRepository.findUserFeed(userIdUuid);
+                List<Feed> feed = new ArrayList<>();
+
+                for (Photo photo : photos) {
+                        String originalUrl = s3Service.generateUrl(photo.getPostedBy().getUserId(), HttpMethod.GET,
+                                        photo.getId(),
+                                        "original");
+                        List<Like> likes = likeService.listOfLikes(photo);
+                        List<Comment> comments = commentService.listOfComments(photo);
+
+                        String thumbnailUrl = "";
+                        List<Photo> profileThumbnail = photoRepository.findFriendsProfilePicture(photo.getPostedBy().getUserId());
+                        
+                        if (profileThumbnail.size() > 0) {
+                                Photo profilePic = profileThumbnail.get(0);
+                                thumbnailUrl = s3Service.generateUrl(profilePic.getPostedBy().getUserId(),
+                                                HttpMethod.GET, profilePic.getId(),
+                                                "thumbnail");
+                        }
+
+                        feed.add(new Feed(
+                                        photo.getId(),
+                                        originalUrl,
+                                        photo.getCaption(),
+                                        likes,
+                                        comments,
+                                        new FriendsProfile(
+                                                        photo.getPostedBy().getUserId(),
+                                                        photo.getPostedBy().getUsername(),
+                                                        thumbnailUrl),
+                                        photo.getPostedAt()));
+                }
+
+                return ResponseEntity.ok().body(feed);
+        }
+
 }

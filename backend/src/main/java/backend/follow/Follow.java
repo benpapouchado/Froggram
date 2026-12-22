@@ -9,7 +9,7 @@ import jakarta.persistence.*;
 @Table(name = "follow")
 public class Follow {
 
-    @Id
+    @EmbeddedId
     private FollowId id;
 
     @ManyToOne
@@ -22,7 +22,7 @@ public class Follow {
     @JoinColumn(name = "following_id")
     private User following;
 
-    private Follow(User follower, User followee) {
+    public Follow(User follower, User followee) {
         this.follower = follower;
         this.following = followee;
     }

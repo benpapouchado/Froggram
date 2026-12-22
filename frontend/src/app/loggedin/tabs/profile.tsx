@@ -47,10 +47,6 @@ const windowWidth = Dimensions.get('window').width;
 
 export default function Profile(user: User) {
 
-    // const user = {
-    //     username: "penicillin",
-    //     userId: "0207df2c-4ec3-4fb8-bc9f-c39fd8ca527a"
-    // }
     const [posts, setPosts] = useState<PhotoResponse[]>([]);
     const [followConnections, setFollowConnections] = useState<FollowConnections>({
         following: [],
@@ -147,20 +143,7 @@ export default function Profile(user: User) {
         ));
     };
 
-    const profile = (size: number, url: string) => (
-        <View >
-            {profile_pic.length > 0 ?
-                <Image
-                    source={{ uri: url }}
-                    style={{ width: size, height: size, borderRadius: size / 2, }}
-                    resizeMode="cover"
-
-                /> :
-                <Image source={require('../../../../assets/images/profile-pic/profile_pic.png')}
-                    style={{ width: size, height: size }} />}
-
-        </View>
-    );
+    const thumbnailSize = 40;
 
     return (
         <SafeAreaView style={styles.container}>
@@ -237,7 +220,22 @@ export default function Profile(user: User) {
                                 flexDirection: 'row',
                                 alignItems: 'center'
                             }}>
-                                <View style={{ marginLeft: 15 }}>{profile(40, profile_pic[0].thumbnailUrl)}</View>
+
+                                <View style={{marginLeft: 15}}>
+                                    {profile_pic[0]?.thumbnailUrl ?
+                                        <Image
+                                            source={{ uri: profile_pic[0]?.thumbnailUrl }}
+                                            style={{ width: thumbnailSize, height: thumbnailSize, borderRadius: thumbnailSize / 2, }}
+                                            resizeMode="cover"
+
+                                        /> :
+                                        <Image source={require('../../../../assets/images/profile-pic/profile_pic.png')}
+                                            style={{ width: thumbnailSize, height: thumbnailSize }} />}
+
+                                </View>
+
+
+
                                 <Text style={image_styles.username}>{user?.username}</Text>
                             </View>
                             <Image
@@ -271,7 +269,7 @@ export default function Profile(user: User) {
 
                             </View>
 
-                            <View style={{flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start'}}>
+                            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start' }}>
                                 <Text style={image_styles.username}>{user?.username}</Text>
                                 <Text style={image_styles.caption}>{post.caption}</Text>
                             </View>
@@ -297,7 +295,7 @@ export default function Profile(user: User) {
 
                             <View style={{ flexDirection: 'row' }}>
 
-                                <KeyboardAvoidingView behavior="padding" style={{ flex: 10 }} >
+                                <KeyboardAvoidingView behavior="padding" style={{ flex: 10 }} keyboardVerticalOffset={90} >
                                     <TextInput
                                         style={styles.input}
                                         placeholder="Add Comment"
