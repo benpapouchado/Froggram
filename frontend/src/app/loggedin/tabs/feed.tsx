@@ -67,8 +67,6 @@ export default function Feed() {
         }
     }, [user]);
 
-    console.log(posts.find(p => p.postedBy.profilePicUrl))
-
     return (
         <SafeAreaView style={styles.container}>
             <ScrollView

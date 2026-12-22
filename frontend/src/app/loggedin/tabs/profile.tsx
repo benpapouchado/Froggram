@@ -5,7 +5,7 @@ import {
 } from "react-native";
 import { User } from "../../../context/AuthContext";
 import { useEffect, useState } from "react";
-import { generatePreSignedUrlToRetrievePhoto } from "../post/photos";
+import { fetchUserPosts } from "../post/photos";
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 import { fetchFollowConnections } from "../follow_connections/follow";
 import { sendLike, removeLike } from '../interactions/send-like';
@@ -64,10 +64,7 @@ export default function Profile(user: User) {
                 .catch((error) => {
                     console.error("Error fetching follow connections:", error);
                 });
-            generatePreSignedUrlToRetrievePhoto(
-                user.userId,
-                true
-            )
+            fetchUserPosts(user.userId)
                 .then(setPosts)
                 .catch((error) => {
                     console.error("Error fetching photos:", error);
@@ -233,8 +230,6 @@ export default function Profile(user: User) {
                                             style={{ width: thumbnailSize, height: thumbnailSize }} />}
 
                                 </View>
-
-
 
                                 <Text style={image_styles.username}>{user?.username}</Text>
                             </View>

@@ -112,15 +112,15 @@ public class PhotoController {
                 return ResponseEntity.ok().build();
         }
 
-        @PostMapping("/generate-pre-signed-url-to-retrieve-photo")
-        public ResponseEntity<List<PhotoResponse>> generatePreSignedUrlToRetrieve(@RequestBody FetchPhotoById entity) {
-                List<Photo> latestPhotos = photoRepository.findAllByPostedBy_UserIdOrderByPostedAtDesc(entity.userId);
+        @GetMapping("/fetch-user-posts/{userId}")
+        public ResponseEntity<List<PhotoResponse>> fetchUserPosts(@PathVariable UUID userId) {
+                List<Photo> latestPhotos = photoRepository.findAllByPostedBy_UserIdOrderByPostedAtDesc(userId);
                 List<PhotoResponse> photoResponses = new ArrayList<>();
 
                 for (Photo photo : latestPhotos) {
-                        String originalUrl = s3Service.generateUrl(entity.userId, HttpMethod.GET, photo.getId(),
+                        String originalUrl = s3Service.generateUrl(userId, HttpMethod.GET, photo.getId(),
                                         "original");
-                        String thumbnailUrl = s3Service.generateUrl(entity.userId, HttpMethod.GET, photo.getId(),
+                        String thumbnailUrl = s3Service.generateUrl(userId, HttpMethod.GET, photo.getId(),
                                         "thumbnail");
                         List<Like> likes = likeService.listOfLikes(photo);
                         List<Comment> comments = commentService.listOfComments(photo);
@@ -155,7 +155,7 @@ public class PhotoController {
 
                         String thumbnailUrl = "";
                         List<Photo> profileThumbnail = photoRepository.findFriendsProfilePicture(photo.getPostedBy().getUserId());
-                        
+
                         if (profileThumbnail.size() > 0) {
                                 Photo profilePic = profileThumbnail.get(0);
                                 thumbnailUrl = s3Service.generateUrl(profilePic.getPostedBy().getUserId(),

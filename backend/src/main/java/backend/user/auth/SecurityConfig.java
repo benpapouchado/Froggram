@@ -32,7 +32,6 @@ public class SecurityConfig {
                                 "/token/refresh",
                                 "/photo/generate-pre-signed-url-to-upload",
                                 "/photo/save-post-to-database",
-                                "/photo/generate-pre-signed-url-to-retrieve-photo",
                                 "/post-likes/send-like",
                                 "/post-comments/send-comment")
                         .permitAll()
@@ -40,6 +39,7 @@ public class SecurityConfig {
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/user/hello",
+                                "/photo/fetch-user-posts/{userId}",
                                 "/follow/connections/{userId}",
                                 "/photo/feed/{userId}")
                         .permitAll()
