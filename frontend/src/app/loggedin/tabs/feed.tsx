@@ -420,7 +420,9 @@ export default function Feed() {
                                 item.commentId ?? String(index)
                             }
                             renderItem={({ item }) => (
-                                <View>
+                                <View style={{marginTop: 15}}>
+
+                                    <Text>{item.postId}</Text>
                                     <View style={styles.commentContainer}>
 
                                         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -449,7 +451,7 @@ export default function Feed() {
                                             </Text>
                                         </View>
                                     </View>
-                                    <Text style={styles.comment}>
+                                    <Text style={styles.modalComment}>
                                         {item.content}
                                     </Text>
                                 </View>
@@ -519,12 +521,13 @@ const styles = StyleSheet.create({
         marginLeft: 15,
         fontWeight: "bold",
         fontSize: 17,
-        marginVertical: 10,
+        alignItems: 'center'
     },
     image: {
         width: "100%",
         aspectRatio: 1,
-        marginVertical: 20,
+        marginTop: 10,
+        marginBottom: 15
     },
     interactions: {
         flexDirection: "row",
@@ -536,20 +539,22 @@ const styles = StyleSheet.create({
     },
     interactionCount: {
         paddingLeft: 5,
-        paddingRight: 20,
+        paddingRight: 10,
         fontWeight: "bold",
         fontSize: 16,
-        marginHorizontal: 5,
+        marginHorizontal: 1,
     },
     captionRow: {
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "flex-start",
+        marginTop: 10,
+        marginBottom: 5
     },
     caption: {
         marginLeft: 5,
         textAlign: "left",
-        marginVertical: 5,
+        // marginVertical: 1,
         fontSize: 16,
     },
     commentContainer: {
@@ -575,6 +580,12 @@ const styles = StyleSheet.create({
         flexShrink: 1,
         marginLeft: 5
     },
+    modalComment: {
+        color: "black",
+        fontSize: 16,
+        flexShrink: 1,
+        marginLeft: 55
+    },    
     viewComments: {
         marginLeft: 15,
         fontSize: 16,
@@ -585,7 +596,8 @@ const styles = StyleSheet.create({
     },
     postDate: {
         marginLeft: 15,
-        marginBottom: 20,
+        marginBottom: 25,
+        marginTop: 5
     },
     error: {
         color: "red",
