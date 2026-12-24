@@ -420,40 +420,38 @@ export default function Feed() {
                                 item.commentId ?? String(index)
                             }
                             renderItem={({ item }) => (
-                                <View style={{marginTop: 15}}>
+                                <View style={{ marginTop: 15 }}>
 
-                                    <Text>{item.postId}</Text>
-                                    <View style={styles.commentContainer}>
-
-                                        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                                            {item.profilePicUrl ? (
-                                                <Image
-                                                    source={{
-                                                        uri: item.profilePicUrl,
-                                                    }}
-                                                    style={{
-                                                        width: profilePicThumbnailSize,
-                                                        height: profilePicThumbnailSize,
-                                                        borderRadius:
-                                                            profilePicThumbnailSize / 2,
-                                                    }}
-                                                    resizeMode="cover"
-                                                />
-                                            ) : (
-                                                <Image
-                                                    source={require("../../../../assets/images/profile-pic/profile_pic.png")}
-                                                    style={{ width: profilePicThumbnailSize, height: profilePicThumbnailSize }}
-                                                />
-                                            )}
-
+                                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                                        {item.profilePicUrl ? (
+                                            <Image
+                                                source={{
+                                                    uri: item.profilePicUrl,
+                                                }}
+                                                style={{
+                                                    width: profilePicThumbnailSize,
+                                                    height: profilePicThumbnailSize,
+                                                    borderRadius:
+                                                        profilePicThumbnailSize / 2,
+                                                }}
+                                                resizeMode="cover"
+                                            />
+                                        ) : (
+                                            <Image
+                                                source={require("../../../../assets/images/profile-pic/profile_pic.png")}
+                                                style={{ width: profilePicThumbnailSize, height: profilePicThumbnailSize }}
+                                            />
+                                        )}
+                                        <View style={styles.commentModalContainer}>
                                             <Text style={styles.commentUsername}>
                                                 {item.commentedBy.username}
                                             </Text>
+                                            <Text style={styles.modalComment}>
+                                                {item.content}
+                                            </Text>
                                         </View>
                                     </View>
-                                    <Text style={styles.modalComment}>
-                                        {item.content}
-                                    </Text>
+
                                 </View>
                             )}
                             keyboardShouldPersistTaps="handled"
@@ -567,6 +565,7 @@ const styles = StyleSheet.create({
         justifyContent: "flex-start",
         alignItems: "flex-start",
         paddingVertical: 3,
+        flexDirection: 'column'
     },
     commentUsername: {
         color: "black",
@@ -584,8 +583,8 @@ const styles = StyleSheet.create({
         color: "black",
         fontSize: 16,
         flexShrink: 1,
-        marginLeft: 55
-    },    
+        marginLeft: 15
+    },
     viewComments: {
         marginLeft: 15,
         fontSize: 16,
