@@ -63,7 +63,7 @@ public class PhotoController {
                         @NotBlank String thumbnailUrl,
                         @NotBlank String caption,
                         @NotBlank List<Like> likes,
-                        @NotBlank List<Comment> comments,
+                        @NotBlank List<CommentsProfile> comments,
                         @NotBlank UUID postedBy,
                         @NotBlank LocalDateTime postedAt,
                         @NotBlank boolean isProfilePicture) {
@@ -75,12 +75,21 @@ public class PhotoController {
                         String profilePicUrl) {
         }
 
+        public record CommentsProfile(
+                        @NotBlank UUID commentId,
+                        @NotBlank String content,
+                        @NotBlank User commentedBy,
+                        @NotBlank UUID postId,
+                        @NotBlank LocalDateTime commentedAt,
+                        String profilePicUrl) {
+        }
+
         public record Feed(
                         @NotBlank UUID photoId,
                         @NotBlank String originalUrl,
                         @NotBlank String caption,
                         @NotBlank List<Like> likes,
-                        @NotBlank List<Comment> comments,
+                        @NotBlank List<CommentsProfile> comments,
                         @NotBlank FriendsProfile postedBy,
                         @NotBlank LocalDateTime postedAt) {
         }
@@ -123,7 +132,27 @@ public class PhotoController {
                         String thumbnailUrl = s3Service.generateUrl(userId, HttpMethod.GET, photo.getId(),
                                         "thumbnail");
                         List<Like> likes = likeService.listOfLikes(photo);
-                        List<Comment> comments = commentService.listOfComments(photo);
+                        List<CommentProjection> commentsObject = commentService.listOfComments(photo);
+
+                        List<CommentsProfile> comments = new ArrayList<>();
+
+                        for (CommentProjection comment : commentsObject) {
+                                User commentUser = userRepository.findByUserId(comment.commentedBy())
+                                .orElseThrow(() -> new RuntimeException("User not found"));
+
+                                String profilePicUrl = comment.profilePicId() != null
+                                                ? s3Service.generateUrl(comment.commentedBy(), HttpMethod.GET,
+                                                                comment.profilePicId(), "thumbnail")
+                                                : "";
+
+                                comments.add(new CommentsProfile(
+                                                comment.commentId(),
+                                                comment.content(),
+                                                commentUser,
+                                                comment.postId(),
+                                                comment.commentedAt(),
+                                                profilePicUrl));
+                        }
 
                         photoResponses.add(new PhotoResponse(
                                         photo.getId(),
@@ -151,16 +180,39 @@ public class PhotoController {
                                         photo.getId(),
                                         "original");
                         List<Like> likes = likeService.listOfLikes(photo);
-                        List<Comment> comments = commentService.listOfComments(photo);
 
                         String thumbnailUrl = "";
-                        List<Photo> profileThumbnail = photoRepository.findFriendsProfilePicture(photo.getPostedBy().getUserId());
+                        List<Photo> profileThumbnail = photoRepository
+                                        .findFriendsProfilePicture(photo.getPostedBy().getUserId());
 
                         if (profileThumbnail.size() > 0) {
                                 Photo profilePic = profileThumbnail.get(0);
                                 thumbnailUrl = s3Service.generateUrl(profilePic.getPostedBy().getUserId(),
                                                 HttpMethod.GET, profilePic.getId(),
                                                 "thumbnail");
+                        }
+
+                        List<CommentProjection> commentsObject = commentService.listOfComments(photo);
+
+                        List<CommentsProfile> comments = new ArrayList<>();
+
+                        for (CommentProjection comment : commentsObject) {
+
+                                User commentUser = userRepository.findByUserId(comment.commentedBy())
+                                .orElseThrow(() -> new RuntimeException("User not found"));
+
+                                String profilePicUrl = comment.profilePicId() != null
+                                                ? s3Service.generateUrl(comment.commentedBy(), HttpMethod.GET,
+                                                                comment.profilePicId(), "thumbnail")
+                                                : "";
+
+                                comments.add(new CommentsProfile(
+                                                comment.commentId(),
+                                                comment.content(),
+                                                commentUser,
+                                                comment.postId(),
+                                                comment.commentedAt(),
+                                                profilePicUrl));
                         }
 
                         feed.add(new Feed(

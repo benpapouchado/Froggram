@@ -29,4 +29,4 @@ public interface PhotoRepository extends JpaRepository<Photo, UUID> {
         p.isProfilePicture = true
         """)
         List<Photo> findFriendsProfilePicture(@Param("postedBy") UUID postedBy);
-}
+    }

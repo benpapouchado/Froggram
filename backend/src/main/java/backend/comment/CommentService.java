@@ -12,12 +12,12 @@ public class CommentService {
     @Autowired
     private CommentRepository commentRepository;
 
-    public CommentService(CommentRepository commentRepository){
+    public CommentService(CommentRepository commentRepository) {
         this.commentRepository = commentRepository;
     }
 
-    public List<Comment> listOfComments(Photo photo){
-        return commentRepository.findByPostId(photo.getId());
+    public List<CommentProjection> listOfComments(Photo photo) {
+        return commentRepository.findComments(photo.getId());
     }
 
 }

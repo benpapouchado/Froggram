@@ -24,6 +24,7 @@ type Comments = {
     commentedAt: Date;
     content: string | undefined;
     commentId: string | undefined;
+    profilePicUrl: string | undefined;
 }
 
 type PhotoResponse = {
@@ -302,7 +303,6 @@ export default function Profile(user: User) {
                                 </KeyboardAvoidingView>
 
 
-
                                 <View >
                                     <Pressable onPress={() => {
                                         if (!user) return;
@@ -412,7 +412,7 @@ const image_styles = StyleSheet.create({
         marginVertical: 10,
     },
     caption: {
-        marginLeft: 10,
+        marginLeft: 5,
         textAlign: 'left',
         marginVertical: 10,
         fontSize: 16,
