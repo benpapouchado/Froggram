@@ -414,13 +414,53 @@ export default function Feed() {
                             </Text>
                         </View>
 
+                        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+
+                            <View style={{ marginLeft: 15, marginVertical: 15 }}>
+                                {posts.find(post => post.postedBy.userId === commentView?.postedBy.userId)?.postedBy.profilePicUrl
+                                    ? (
+                                        <Image
+                                            source={{
+                                                uri: posts.find(post => post.postedBy.userId === commentView?.postedBy.userId)
+                                                    ?.postedBy.profilePicUrl
+                                            }}
+                                            style={{
+                                                width: profilePicThumbnailSize,
+                                                height: profilePicThumbnailSize,
+                                                borderRadius:
+                                                    profilePicThumbnailSize / 2,
+                                            }}
+                                            resizeMode="cover"
+                                        />
+                                    ) : (
+                                        <Image
+                                            source={require("../../../../assets/images/profile-pic/profile_pic.png")}
+                                            style={{
+                                                width: profilePicThumbnailSize, height: profilePicThumbnailSize,
+                                            }}
+                                        />
+                                    )}
+                            </View>
+
+                            <View style={styles.commentModalContainer}>
+                                <Text style={styles.commentUsername}>
+                                    {commentView?.postedBy.username}
+                                </Text>
+                                <Text style={styles.modalComment}>
+                                    {commentView?.caption}
+                                </Text>
+                            </View>
+                        </View>
+
+
                         <FlatList
                             data={commentView?.comments ?? []}
                             keyExtractor={(item, index) =>
                                 item.commentId ?? String(index)
                             }
                             renderItem={({ item }) => (
-                                <View style={{ marginTop: 15 }}>
+
+                                <View style={{ marginBottom: 15 }}>
 
                                     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                                         {item.profilePicUrl ? (
@@ -552,7 +592,6 @@ const styles = StyleSheet.create({
     caption: {
         marginLeft: 5,
         textAlign: "left",
-        // marginVertical: 1,
         fontSize: 16,
     },
     commentContainer: {
